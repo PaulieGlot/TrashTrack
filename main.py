@@ -7,6 +7,7 @@ class MyGrid(Widget):
     ...
 
 
+# Main App Class
 class TrashTrackApp(App):
     def build(self):
         return MyGrid()

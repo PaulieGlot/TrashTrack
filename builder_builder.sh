@@ -1,12 +1,29 @@
-sudo apt-get update && sudo apt-get install -y autoconf automake libtool
-sudo dpkg --add-architecture i386
+#!/usr/bin/env bash
+set -euo pipefail
+
 sudo apt-get update
 sudo apt-get install -y \
-  build-essential git python3-dev ccache libncurses5:i386 \
-  libstdc++6:i386 libgtk2.0-0:i386 libpangox-1.0-0:i386 \
-  libsdl1.2debian:i386 libgstreamer0.10-0:i386 \
-  libgstreamer-plugins-base0.10-0:i386 zlib1g:i386 \
-  openjdk-17-jdk unzip libffi-dev libssl-dev patchelf
-pip install --upgrade pip
-pip install cython buildozer
+  autoconf \
+  build-essential \
+  cmake \
+  git \
+  libffi-dev \
+  libltdl-dev \
+  libncurses-dev \
+  libssl-dev \
+  openjdk-17-jdk \
+  pkg-config \
+  python3.12 \
+  python3-pip \
+  unzip \
+  zip \
+  zlib1g-dev
+
+export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-$(dpkg --print-architecture)"
+export PATH="$HOME/.local/bin:$JAVA_HOME/bin:$PATH"
+export PIP_BREAK_SYSTEM_PACKAGES=1
+export PIP_CONSTRAINT="$(cd "$(dirname "$0")" && pwd)/android-pip-constraints.txt"
+
+python3.12 -m pip install --user --break-system-packages --upgrade pip
+python3.12 -m pip install --user --break-system-packages "Cython==0.29.37" buildozer
 buildozer android debug

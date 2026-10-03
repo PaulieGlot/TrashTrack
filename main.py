@@ -1,12 +1,17 @@
 from kivy.app import App
 from kivy.uix.label import Label
+from kivy.uix.widget import Widget
 
 
-class TestApp(App):
+class MyGrid(Widget):
+    ...
+
+
+class TrashTrackApp(App):
     def build(self):
-        return Label(text="Hello World!")
+        return MyGrid()
 
 
 # Main function
 if __name__ == "__main__":
-    TestApp().run()
+    TrashTrackApp().run()

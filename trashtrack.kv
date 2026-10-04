@@ -4,13 +4,12 @@
 		size: root.width, root.height
 
 		GridLayout:
+		    id: "main_content"
 		    size_hint_y: None
 		    height: root.height - root.width / 5
 
-			Label:
-			    text: "Main App Content Goes Here!"
-
 		GridLayout:
+		    id: "navbar"
 			rows: 1
             row_force_default: True
             row_default_height: root.width / 5

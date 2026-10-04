@@ -4,21 +4,29 @@
 		size: root.width, root.height
 
 		GridLayout:
+		    size_hint_y: None
+		    height: root.height - root.width / 5
+
 			Label:
-			    text: "Hello World!"
+			    text: "Main App Content Goes Here!"
 
 		GridLayout:
 			rows: 1
-			height: root.width / 5
-
+            row_force_default: True
+            row_default_height: root.width / 5
 
 			Button:
+			    id: "login"
 				text: "User Account"
 			Button:
+			    id: "user_rpt"
 				text: "Tracker Report"
 			Button:
+			    id: "start"
 				text: "Start Tracking!"
 			Button:
+			    id: "high_level_rpt"
 				text: "Analytic Report"
 			Button:
+			    id: "exit"
 				text: "Exit"

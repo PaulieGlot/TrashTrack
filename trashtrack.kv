@@ -1,3 +1,24 @@
 <MyGrid>
-    Label:
-        text: "Hello World!"
+	GridLayout:
+		cols: 1
+		size: root.width, root.height
+
+		GridLayout:
+			Label:
+			    text: "Hello World!"
+
+		GridLayout:
+			rows: 1
+			height: root.width / 5
+
+
+			Button:
+				text: "User Account"
+			Button:
+				text: "Tracker Report"
+			Button:
+				text: "Start Tracking!"
+			Button:
+				text: "Analytic Report"
+			Button:
+				text: "Exit"

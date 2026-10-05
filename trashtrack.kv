@@ -1,31 +1,31 @@
-<MyGrid>
-	GridLayout:
-		cols: 1
-		size: root.width, root.height
+<MyGrid>:
+    orientation: "vertical"
 
-		GridLayout:
-		    id: "main_content"
-		    size_hint_y: None
-		    height: root.height - root.width / 5
+    GridLayout:
+        id: main_content
+        size_hint_y: 1
 
-		GridLayout:
-		    id: "navbar"
-			rows: 1
-            row_force_default: True
-            row_default_height: root.width / 5
+        Button:
+            text: "Hello World!"
 
-			Button:
-			    id: "login"
-				text: "User Account"
-			Button:
-			    id: "user_rpt"
-				text: "Tracker Report"
-			Button:
-			    id: "start"
-				text: "Start Tracking!"
-			Button:
-			    id: "high_level_rpt"
-				text: "Analytic Report"
-			Button:
-			    id: "exit"
-				text: "Exit"
+    GridLayout:
+        id: navbar
+        rows: 1
+        size_hint_y: None
+        height: root.width / 5
+
+        Button:
+            id: login
+            text: "User Account"
+        Button:
+            id: user_rpt
+            text: "Tracker Report"
+        Button:
+            id: start
+            text: "Start Tracking!"
+        Button:
+            id: high_level_rpt
+            text: "Analytic Report"
+        Button:
+            id: exit
+            text: "Exit"

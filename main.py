@@ -1,7 +1,6 @@
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.popup import Popup
-from plyer import gps
 
 
 class AppGrid(BoxLayout):

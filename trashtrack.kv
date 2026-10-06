@@ -2,10 +2,15 @@
     orientation: "vertical"
     spacing: 10
 
-    Button:
-        text: "Hello"
-    Button:
-        text: "World!"
+    GridLayout:
+        id: content
+        cols: 2
+        # ATTENTION! Any GridLayout must have its rows and/or cols property populated, otherwise it will not function properly!
+
+        Button:
+            text: "Hello"
+        Button:
+            text: "World!"
 
     GridLayout:
         id: navbar

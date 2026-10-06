@@ -1,11 +1,12 @@
-<MyGrid>:
+<AppGrid>:
     orientation: "vertical"
-    spacing: 10
 
     GridLayout:
         id: content
-        cols: 2
-        # ATTENTION! Any GridLayout must have its rows and/or cols property populated, otherwise it will not function properly!
+        cols: 2                 # ATTENTION! Any GridLayout must have its rows and/or cols property populated, otherwise it will not function properly!
+        padding: 10
+        spacing: 10
+
 
         Button:
             text: "Hello"
@@ -31,6 +32,7 @@
         Button:
             id: start
             text: "Start Tracking!"
+            on_release: root.btn_start()
 
         Button:
             id: high_level_rpt
@@ -39,3 +41,28 @@
         Button:
             id: exit
             text: "Exit"
+            on_release: root.btn_exit()
+
+
+<ExitPopup>
+    title: "Really exit?"
+    size_hint: (None, None)
+    size: ("300dp", "180dp")
+
+    BoxLayout:
+        orientation: "vertical"
+        padding: 10
+        spacing: 10
+
+        Label:
+            text: "Are you sure you want to exit?"
+
+        BoxLayout:
+            spacing: 10
+
+            Button:
+                text: "Yes"
+                on_release: app.stop()
+            Button:
+                text: "No"
+                on_release: root.dismiss()

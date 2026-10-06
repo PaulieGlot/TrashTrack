@@ -1,19 +1,22 @@
-# Here are the Imports
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.popup import Popup
 
 
-# Grid Class
-class MyGrid(BoxLayout):
-    ...
+class AppGrid(BoxLayout):
+    def btn_exit(self):
+        popup = ExitPopup()
+        popup.open(self)
 
 
-# Main App Class
+class ExitPopup(Popup):
+    pass
+
+
 class TrashTrackApp(App):
     def build(self):
-        return MyGrid()
+        return AppGrid()
 
 
-# Main function
 if __name__ == "__main__":
     TrashTrackApp().run()

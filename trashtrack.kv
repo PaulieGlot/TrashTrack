@@ -2,17 +2,15 @@
 #: include popups.kv
 
 <AppGrid>:
-    orientation: "vertical"
-
-    GridLayout:
-        id: content
-        cols: 2
+    cols: 1
+	GridLayout:
+		cols: 1
         padding: 10
         spacing: 10
 
+		GridLayout:
+			cols: 1
+			Label:
+			    text: "Hello World!"
 
-        Button:
-            text: "Hello"
-        Button:
-            text: "World!"
-    NavBar:
+        NavBar:

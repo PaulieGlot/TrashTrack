@@ -1,9 +1,9 @@
 from kivy.app import App
-from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
 
 
-class AppGrid(BoxLayout):
+class AppGrid(GridLayout):
     def btn_exit(self):
         popup = ExitPopup()
         popup.open(self)

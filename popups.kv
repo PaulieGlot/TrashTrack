@@ -1,0 +1,22 @@
+<ExitPopup>
+    title: "Really exit?"
+    size_hint: (None, None)
+    size: ("300dp", "180dp")
+
+    BoxLayout:
+        orientation: "vertical"
+        padding: 10
+        spacing: 10
+
+        Label:
+            text: "Are you sure you want to exit?"
+
+        BoxLayout:
+            spacing: 10
+
+            Button:
+                text: "Yes"
+                on_release: app.stop()
+            Button:
+                text: "No"
+                on_release: root.dismiss()

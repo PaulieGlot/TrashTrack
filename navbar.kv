@@ -1,0 +1,29 @@
+<NavBar@GridLayout>
+    id: navbar
+    rows: 1
+    size_hint_y: None
+    height: root.width / 5
+    padding: 10
+    spacing: 10
+
+    Button:
+        id: login
+        text: "User Account"
+
+    Button:
+        id: user_rpt
+        text: "Tracker Report"
+
+    Button:
+        id: start
+        text: "Start Tracking!"
+        on_release: app.root.btn_start()
+
+    Button:
+        id: high_level_rpt
+        text: "Analytic Report"
+
+    Button:
+        id: exit
+        text: "Exit"
+        on_release: app.root.btn_exit()

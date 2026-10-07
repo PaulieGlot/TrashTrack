@@ -1,42 +1,12 @@
-
-<NavBar@GridLayout>
-    id: navbar
-    rows: 1
-    size_hint_y: None
-    height: root.width / 5
-    padding: 10
-    spacing: 10
-
-    Button:
-        id: login
-        text: "User Account"
-
-    Button:
-        id: user_rpt
-        text: "Tracker Report"
-
-    Button:
-        id: start
-        text: "Start Tracking!"
-        on_release: app.root.btn_start()
-
-    Button:
-        id: high_level_rpt
-        text: "Analytic Report"
-
-    Button:
-        id: exit
-        text: "Exit"
-        on_release: app.root.btn_exit()
-
-
+#: include navbar.kv
+#: include popups.kv
 
 <AppGrid>:
     orientation: "vertical"
 
     GridLayout:
         id: content
-        cols: 2                 # ATTENTION! Any GridLayout must have its rows and/or cols property populated, otherwise it will not function properly!
+        cols: 2
         padding: 10
         spacing: 10
 
@@ -46,25 +16,3 @@
         Button:
             text: "World!"
     NavBar:
-<ExitPopup>
-    title: "Really exit?"
-    size_hint: (None, None)
-    size: ("300dp", "180dp")
-
-    BoxLayout:
-        orientation: "vertical"
-        padding: 10
-        spacing: 10
-
-        Label:
-            text: "Are you sure you want to exit?"
-
-        BoxLayout:
-            spacing: 10
-
-            Button:
-                text: "Yes"
-                on_release: app.stop()
-            Button:
-                text: "No"
-                on_release: root.dismiss()

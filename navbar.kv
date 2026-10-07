@@ -1,39 +1,35 @@
-<NavBar@GridLayout>
+<NavBar@BoxLayout>
     id: navbar
-    rows: 1
+    orientation: "horizontal"
     size_hint_y: None
-    height: root.width / 5
-    padding: 10
-    spacing: 10
+    height: 80
+    padding: 20, 10
+    spacing: 0
 
-    Button:
+    MDIconButton:
         id: login
-        text: "User Account"
-        background_normal: ''
-        background_color: 0.12, 0.35, 0.22, 1
+        icon: "account"
+        size_hint_x: 1
 
-    Button:
+    MDIconButton:
         id: user_rpt
-        text: "Tracker Report"
-        background_normal: ''
-        background_color: 0.18, 0.45, 0.28, 1
+        icon: "file-chart"
+        size_hint_x: 1
 
-    Button:
+    MDIconButton:
         id: start
-        text: "Start Tracking!"
-        background_normal: ''
-        background_color: 0.20, 0.60, 0.30, 1
+        icon: "map-marker"
         on_release: app.root.btn_start()
+        size_hint_x: 1
 
-    Button:
+    MDIconButton:
         id: high_level_rpt
-        text: "Analytic Report"
-        background_normal: ''
-        background_color: 0.18, 0.45, 0.28, 1
+        icon: "chart-bar"
+        size_hint_x: 1
 
-    Button:
+    MDIconButton:
         id: exit
-        text: "Exit"
+        icon: "logout"
         on_release: app.root.btn_exit()
-        background_normal: ''
-        background_color: 0.65, 0.18, 0.18, 1
+        size_hint_x: 1
+        

@@ -1,6 +1,8 @@
 from kivy.app import App
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
+from kivymd.uix.button import MDIconButton
+from kivymd.app import MDApp
 
 
 class AppGrid(GridLayout):
@@ -15,7 +17,7 @@ class ExitPopup(Popup):
     pass
 
 
-class TrashTrackApp(App):
+class TrashTrackApp(MDApp):
     def build(self):
         return AppGrid()
 

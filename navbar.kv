@@ -8,23 +8,24 @@
 
     Button:
         id: login
-        text: "User Account"
+        background_normal: "login.png"
 
     Button:
         id: user_rpt
-        text: "Tracker Report"
+        background_normal: "user_rpt.png"
 
     Button:
         id: start
-        text: "Start Tracking!"
+        background_normal: "start.png"
         on_release: app.root.btn_start()
 
     Button:
         id: high_level_rpt
-        text: "Analytic Report"
+        background_normal: "high_level_rpt.png"
+        on_release: app.root.btn_exit()
 
     Button:
         id: exit
         text: "Exit"
-        background_normal: " "
+        background_normal: "exit.png"
         on_release: app.root.btn_exit()

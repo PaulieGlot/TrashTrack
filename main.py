@@ -19,7 +19,7 @@ class ExitPopup(Popup):
     pass
 
 
-class TrashTrackApp(MDApp):
+class TrashTrackApp(App):
     def build(self):
         return AppGrid()
 

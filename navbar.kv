@@ -6,30 +6,25 @@
     padding: 20, 10
     spacing: 0
 
-    MDIconButton:
+    Button:
         id: login
-        icon: "account"
-        size_hint_x: 1
+        background_normal: "login.png"
 
-    MDIconButton:
+    Button:
         id: user_rpt
-        icon: "file-chart"
-        size_hint_x: 1
+        background_normal: "user_rpt.png"
 
-    MDIconButton:
+    Button:
         id: start
-        icon: "map-marker"
+        background_normal: "start.png"
         on_release: app.root.btn_start()
-        size_hint_x: 1
 
-    MDIconButton:
+    Button:
         id: high_level_rpt
-        icon: "chart-bar"
-        size_hint_x: 1
+        background_normal: "high_level_rpt.png"
 
-    MDIconButton:
+    Button:
         id: exit
-        icon: "logout"
+        text: "Exit"
+        background_normal: "exit.png"
         on_release: app.root.btn_exit()
-        size_hint_x: 1
-        

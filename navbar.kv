@@ -1,30 +1,40 @@
-<NavBar@GridLayout>
+<NavBar@BoxLayout>
     id: navbar
-    rows: 1
+    orientation: "horizontal"
     size_hint_y: None
-    height: root.width / 5
-    padding: 10
-    spacing: 10
+    height: 80
+    padding: 20, 10
+    spacing: 0
 
     Button:
         id: login
+        size_hint_y: None
+        height: root.width / 5
         background_normal: "login.png"
 
     Button:
         id: user_rpt
+        size_hint_y: None
+        height: root.width / 5
         background_normal: "user_rpt.png"
+        
 
     Button:
         id: start
+        size_hint_y: None
+        height: root.width / 5
         background_normal: "start.png"
         on_release: app.root.btn_start()
 
     Button:
         id: high_level_rpt
+        size_hint_y: None
+        height: root.width / 5
         background_normal: "high_level_rpt.png"
 
     Button:
         id: exit
-        text: "Exit"
+        size_hint_y: None
+        height: root.width / 5
         background_normal: "exit.png"
         on_release: app.root.btn_exit()

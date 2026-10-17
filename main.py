@@ -5,6 +5,7 @@ from kivy.uix.label import Label
 from kivy.utils import platform
 from kivy.clock import mainthread
 from plyer import gps
+import sqlite3
 
 
 class AppGrid(GridLayout):
@@ -79,6 +80,26 @@ class TrashTrackApp(App):
             gps.stop()
         except Exception:
             pass
+
+connection = sqlite3.connect("trashtrack.db")
+cursor = connection.cursor()
+cursor.execute('''CREATE TABLE IF NOT EXISTS trash_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    trash_type TEXT NOT NULL,
+    quantity INTEGER NOT NULL,
+    location TEXT
+    )''')
+
+cursor.execute('''
+INSERT INTO trash_records (trash_type, quantity, location)
+VALUES (?, ?, ?)
+''', ("Plastic", 5, "Park" ))
+
+connection.commit()
+cursor.execute('SELECT * FROM trash_records')
+records = cursor.fetchall()
+
+connection.close()
 
 if __name__ == "__main__":
      TrashTrackApp().run()

@@ -12,6 +12,7 @@ class AppGrid(GridLayout):
     def btn_start(self):
         engine = GeocoderEngine()
         engine.lat_long_test()
+
     def btn_exit(self):
         popup = ExitPopup()
         popup.open(self)
@@ -27,6 +28,8 @@ class TrashTrackApp(App):
         return self.layout
 
 
+if __name__ == '__main__':
+    TrashTrackApp().run()
 
 # class GpsApp(App):
 #    def build(self):
@@ -61,5 +64,3 @@ class TrashTrackApp(App):
 #    def on_resume(self):
 #        gps.start(minTime=1000, minDistance=1)
 #
-# if __name__ == '__main__':
-#    GpsApp().run()

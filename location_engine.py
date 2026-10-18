@@ -8,7 +8,6 @@ class LocationEngineABC(ABC):
         """returns a tuple containing the user's latitude and longitude."""
         ...
 
-    
     def lat_long_test(self) -> None:
         """prints off the coordinates in the terminal as a test. should write a tuple like (41.85, -87.65) ."""
         coordinates = self.get_user_lat_long()
@@ -18,3 +17,4 @@ class LocationEngineABC(ABC):
             return None
 
         print(f"{coordinates}")
+        return None

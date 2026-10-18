@@ -1,6 +1,7 @@
 from location_engine import LocationEngineABC
 import geocoder                                 # type: ignore
 
+
 class GeocoderEngine(LocationEngineABC):
     """a location engine built around the geocoder library."""
     def get_user_lat_long(self) -> tuple[float, float] | None:
@@ -8,7 +9,7 @@ class GeocoderEngine(LocationEngineABC):
         if not g.latlng:                                            # ensure that we have geolocation available
             return None
 
-        return (float(g.latlng[0]), float(g.latlng[1]))             # g.latlng is a list of floats by default. we want a tuple since we need only lat and long for each entry
+        return float(g.latlng[0]), float(g.latlng[1])  # g.latlng is a list of floats by default. we want a tuple since we need only lat and long for each entry
 
 
 if __name__ == "__main__":

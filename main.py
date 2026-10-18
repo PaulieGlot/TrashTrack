@@ -14,7 +14,7 @@ class AppGrid(GridLayout):
         lat_long = engine.get_user_lat_long()
 
         if lat_long is None:
-            self.ids.main _label.text = "Location unavailable"
+            self.ids.main_label.text = "Location unavailable"
         else:
             lat, long = lat_long
             self.ids.main_label.text = (

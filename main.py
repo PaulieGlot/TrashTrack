@@ -11,7 +11,19 @@ import sqlite3
 class AppGrid(GridLayout):
     def btn_start(self):
         engine = GeocoderEngine()
-        engine.lat_long_test()
+        lat_long = engine.get_user_lat_long()
+
+        if lat_long is None:
+            self.ids.main _label.text = "Location unavailable"
+        else:
+            lat, long = lat_long
+            self.ids.main_label.text = (
+                f"Latitude: {lat:.6f}\n"
+                f"Longitude: {long:.6f}"
+            )
+
+
+
 
     def btn_exit(self):
         popup = ExitPopup()

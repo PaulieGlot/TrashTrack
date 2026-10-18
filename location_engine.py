@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 class LocationEngineABC(ABC):
     """abstract base class specifying necessary methods and attributes for any location engine. if we have to edit this, it's kind of a big deal."""
     @abstractmethod
-    def get_user_lat_long(self) -> tuple[float, float] or None:
+    def get_user_lat_long(self) -> tuple[float, float] | None:
         """returns a tuple containing the user's latitude and longitude."""
         ...
 

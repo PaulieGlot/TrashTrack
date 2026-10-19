@@ -5,6 +5,7 @@ import geocoder                                 # type: ignore
 class GeocoderEngine(LocationEngineABC):
     """a location engine built around the geocoder library."""
     def get_user_lat_long(self) -> tuple[float, float] | None:
+        """returns a tuple containing the user's latitude and longitude."""
         g = geocoder.ip('me')                                       # tell geocoder to use this machine's current public IP address. precision and accuracy not great but enough for PoC desktop app
         if not g.latlng:                                            # ensure that we have geolocation available
             return None

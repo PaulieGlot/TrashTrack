@@ -2,10 +2,7 @@ from kivy.app import App
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
 from kivy.uix.label import Label
-from kivy.utils import platform
-from kivy.clock import mainthread
 from geocoder_engine import GeocoderEngine
-import sqlite3
 
 
 class AppGrid(GridLayout):

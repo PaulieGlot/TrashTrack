@@ -6,7 +6,9 @@ from geocoder_engine import GeocoderEngine
 
 
 class AppGrid(GridLayout):
+    """the application content class."""
     def btn_start(self) -> None:
+        """defines the behavior of the start button."""
         engine = GeocoderEngine()
         lat_long = engine.get_user_lat_long()
 
@@ -21,16 +23,21 @@ class AppGrid(GridLayout):
 
 
     def btn_exit(self) -> None:
+        """defines the behavior of the exit button."""
+
         popup = ExitPopup()
         popup.open(self)
 
 
 class ExitPopup(Popup):
+    """an exit confirmation popup."""
     pass
 
 
 class TrashTrackApp(App):
+    """the root application class."""
     def build(self) -> AppGrid:
+        """builds and launches the application."""
         self.layout = AppGrid()
         return self.layout
 

@@ -15,8 +15,8 @@ class AppGrid(GridLayout):
         else:
             lat, long = lat_long
             self.ids.main_label.text = (
-                f"Latitude: {lat:.6f}\n"
-                f"Longitude: {long:.6f}"
+                f"Latitude: {lat:.3f}\n"
+                f"Longitude: {long:.3f}"
             )
 
 

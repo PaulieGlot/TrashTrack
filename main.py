@@ -2,7 +2,10 @@ from kivy.app import App
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
 from kivy.uix.label import Label
+from pymongo import MongoClient
 from geocoder_engine import GeocoderEngine
+import time
+from pymongo import MongoClient
 
 
 class AppGrid(GridLayout):
@@ -30,12 +33,52 @@ class AppGrid(GridLayout):
 class ExitPopup(Popup):
     pass
 
+class WalkRecord:
+    "Creating walk record class"
+    def __init__(self):
+        self.start_time = time.time()
+        self.end_time = None
+        self.route_coordinates = [] 
+        "Connecting to MongoDB"
+        self.client = MongoClient("mongodb://localhost:27017/")
+        self.db = self.client["trashtrack_db"]
+        self.collection = self.db["walk_records"]
+
+    "Recording the walk route coordinates"
+    def add_point(self, lat, long):
+        self.route_coordinates.append((lat, long))
+
+    "Stopping the walk to save the record to MongoDB"
+    def stop_walk(self):
+        self.end_time = time.time()
+        self.save_to_mongo()
+
+    "Calculating the duration of the walk in seconds"
+    def get_duration(self):
+        if self.end_time:
+            return int(self.end_time - self.start_time)
+        return int(time.time() - self.start_time)
+
+    "Converting the walk record to a dictionary for MongoDB storage"
+    def to_dict(self):
+        return {
+            "start_time": self.start_time,
+            "end_time": self.end_time,
+            "duration_seconds": self.get_duration(),
+            "route_coordinates": self.route_coordinates
+        }
+
+    "Saving the walk record to MongoDB"
+    def save_to_mongo(self):
+        document = self.to_dict()
+        result = self.collection.insert_one(document)
+        print(f"Saved walk record with MongoDB ID: {result.inserted_id}")
+
 
 class TrashTrackApp(App):
     def build(self):
         self.layout = AppGrid()
         return self.layout
-
 
 if __name__ == '__main__':
     TrashTrackApp().run()

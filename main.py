@@ -10,6 +10,15 @@ from plyer import gps
 class AppGrid(GridLayout):
     def btn_start(self):
         print("start!")
+    def show_coming_soon(self, feature):
+        popup = Popup(
+            title="Coming Soon",
+            content=Label(
+                text=f"{feature} is currently under development."
+            ),
+            size_hint=(0.7, 0.4)
+        )
+        popup.open()
     def btn_exit(self):
         popup = ExitPopup()
         popup.open(self)

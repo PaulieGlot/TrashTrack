@@ -36,7 +36,8 @@ class ExitPopup(Popup):
 
 class TrashTrackApp(App):
     """the root application class."""
-    kv_directory = "kivy"
+
+    kv_directory = "kivy"   # define the 
 
     def build(self) -> AppGrid:
         """builds and launches the application."""

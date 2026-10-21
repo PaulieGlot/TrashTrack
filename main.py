@@ -3,7 +3,7 @@ from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
 from kivy.uix.label import Label
 from geocoder_engine import GeocoderEngine
-
+from kivy.app import Builder
 
 class AppGrid(GridLayout):
     """the application content class."""
@@ -36,8 +36,6 @@ class ExitPopup(Popup):
 
 class TrashTrackApp(App):
     """the root application class."""
-
-    kv_directory = "kivy"   # define the 
 
     def build(self) -> AppGrid:
         """builds and launches the application."""

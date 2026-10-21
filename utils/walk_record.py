@@ -1,0 +1,6 @@
+class WalkRecord():
+    def set_total_weight(self, weight_oz: float) -> None:
+        ...
+    
+    def add_lat_long_pair(self, coords: tuple[float, float]) -> None:
+        ...

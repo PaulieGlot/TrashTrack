@@ -1,9 +1,15 @@
 from kivy.app import App
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
+from kivy.uix.screenmanager import Screen, ScreenManager
+from kivy.lang import Builder
 from kivy.uix.label import Label
 from utils.geocoder_engine import GeocoderEngine
 from kivy.app import Builder
+from pymongo import MongoClient
+from geocoder_engine import GeocoderEngine
+
+Builder.load_file("high_level_rpt.kv")
 
 class AppGrid(GridLayout):
     """the application content class."""
@@ -36,20 +42,34 @@ class AppGrid(GridLayout):
         popup = ExitPopup()
         popup.open(self)
 
+    def btn_highlevelrpt(self):
+        on_release: app.sm.current = "highlevelrpt"
 
 class ExitPopup(Popup):
     """an exit confirmation popup."""
     pass
 
+class HighLevelReportScreen(Screen):
+    pass
+
+
 
 class TrashTrackApp(App):
     """the root application class."""
-
-    def build(self) -> AppGrid:
+    def build(self):
         """builds and launches the application."""
-        self.layout = AppGrid()
-        return self.layout
+        self.sm = ScreenManager()
 
+        # Main screen
+        main_screen = Screen(name="main")
+        main_screen.add_widget(AppGrid())
+        self.sm.add_widget(main_screen)
+
+        # High Level Reports screen
+        report_screen = HighLevelReportScreen(name="high_level_rpt")
+        self.sm.add_widget(report_screen)
+
+        return self.sm
 
 if __name__ == '__main__':
     TrashTrackApp().run()

@@ -29,11 +29,11 @@
         on_release: app.root.btn_start()
 
     Button:
-        id: high_level_rpt
+        id: highlevelrpt
         size_hint_y: None
         height: root.width / 5
         background_normal: "assets/icons/high_level_rpt.png"
-        on_release: app.root.show_coming_soon("High-Level Reports")
+        on_release: app.sm.current = "high_level_rpt"
 
     Button:
         id: exit

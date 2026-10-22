@@ -7,7 +7,6 @@ from kivy.uix.label import Label
 from utils.geocoder_engine import GeocoderEngine
 from kivy.app import Builder
 from pymongo import MongoClient
-from geocoder_engine import GeocoderEngine
 
 Builder.load_file("high_level_rpt.kv")
 

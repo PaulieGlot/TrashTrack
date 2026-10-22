@@ -6,6 +6,7 @@ from pymongo import MongoClient
 from geocoder_engine import GeocoderEngine
 import time
 from pymongo import MongoClient
+from mongo_db import WalkRecord
 
 
 class AppGrid(GridLayout):

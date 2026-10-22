@@ -20,7 +20,15 @@ class AppGrid(GridLayout):
                 f"Latitude: {lat:.4f}\n"
                 f"Longitude: {long:.4f}"
             )
-
+    def show_coming_soon(self, feature):
+        popup = Popup(
+            title="Coming Soon",
+            content=Label(
+                text=f"{feature} is currently under development."
+            ),
+            size_hint=(0.7, 0.4)
+        )
+        popup.open()
 
     def btn_exit(self) -> None:
         """defines the behavior of the exit button."""

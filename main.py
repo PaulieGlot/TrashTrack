@@ -4,13 +4,17 @@ from kivy.uix.popup import Popup
 from kivy.uix.screenmanager import Screen, ScreenManager
 from kivy.lang import Builder
 from kivy.uix.label import Label
+from utils.geocoder_engine import GeocoderEngine
+from kivy.app import Builder
 from pymongo import MongoClient
 from geocoder_engine import GeocoderEngine
 
 Builder.load_file("high_level_rpt.kv")
 
 class AppGrid(GridLayout):
-    def btn_start(self):
+    """the application content class."""
+    def btn_start(self) -> None:
+        """defines the behavior of the start button."""
         engine = GeocoderEngine()
         lat_long = engine.get_user_lat_long()
 
@@ -19,14 +23,22 @@ class AppGrid(GridLayout):
         else:
             lat, long = lat_long
             self.ids.main_label.text = (
-                f"Latitude: {lat:.6f}\n"
-                f"Longitude: {long:.6f}"
+                f"Latitude: {lat:.4f}\n"
+                f"Longitude: {long:.4f}"
             )
+    def show_coming_soon(self, feature):
+        popup = Popup(
+            title="Coming Soon",
+            content=Label(
+                text=f"{feature} is currently under development."
+            ),
+            size_hint=(0.7, 0.4)
+        )
+        popup.open()
 
+    def btn_exit(self) -> None:
+        """defines the behavior of the exit button."""
 
-
-
-    def btn_exit(self):
         popup = ExitPopup()
         popup.open(self)
 
@@ -34,6 +46,7 @@ class AppGrid(GridLayout):
         on_release: app.sm.current = "highlevelrpt"
 
 class ExitPopup(Popup):
+    """an exit confirmation popup."""
     pass
 
 class HighLevelReportScreen(Screen):
@@ -42,7 +55,9 @@ class HighLevelReportScreen(Screen):
 
 
 class TrashTrackApp(App):
+    """the root application class."""
     def build(self):
+        """builds and launches the application."""
         self.sm = ScreenManager()
 
         # Main screen

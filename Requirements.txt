@@ -2,3 +2,4 @@ kivy
 geocoder
 pymongo
 fastapi
+pydantic

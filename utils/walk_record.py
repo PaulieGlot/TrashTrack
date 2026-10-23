@@ -1,14 +1,15 @@
-from uuid import uuid4
+from uuid import uuid4, UUID
 
 
 class WalkRecord():
     """class defining attributes and methods for building a walk record which can be stored in a mongo database."""
     def __init__(self) -> None:
         """very basic constructor."""
-        self.id: int = uuid4()
+        self.id: UUID = uuid4()
         self.coords_list: list[tuple[float, float]]
         self.total_weight_oz: float = 0
         self.weight_per_point_oz: float = 0
+        self.associated_user_id: UUID = 0
 
 
     def set_total_weight_oz(self, weight_oz: float) -> None:
@@ -25,3 +26,7 @@ class WalkRecord():
         """determines how much garbage, on average, was collected at each point on the path of this walk."""
         if len(self.coords_list):
             self.weight_per_point_oz = self.total_weight_oz / float(len(self.coords_list))
+
+    
+    def set_associated_user_id(self, associated_user_id: UUID) -> None:
+        self.associated_user_id = associated_user_id

@@ -1,7 +1,11 @@
+from uuid import uuid64
+
+
 class WalkRecord():
     """class defining attributes and methods for building a walk record which can be stored in a mongo database."""
     def __init__(self) -> None:
         """very basic constructor."""
+        self.id: int = uuid64()
         self.coords_list: list[tuple[float, float]]
         self.total_weight_oz: float = 0
         self.weight_per_point_oz: float = 0

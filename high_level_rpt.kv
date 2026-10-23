@@ -1,15 +1,14 @@
 <HighLevelReportScreen>:
     BoxLayout:
         orientation: "vertical"
-        padding: 20
-        spacing: 20
+        padding: 10
+        spacing: 10
 
         Label:
             text: "Welcome to High Level Reports"
-            font_size: 24
 
         Button:
             text: "Back to Home"
             size_hint_y: None
-            height: 50
+            height: root.width/5
             on_release: app.sm.current = "main"

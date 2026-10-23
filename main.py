@@ -11,37 +11,7 @@ Builder.load_file("high_level_rpt.kv")
 
 class AppGrid(GridLayout):
     """the application content class."""
-    def btn_start(self) -> None:
-        """defines the behavior of the start button."""
-        engine = GeocoderEngine()
-        lat_long = engine.get_user_lat_long()
-
-        if lat_long is None:
-            self.ids.main_label.text = "Location unavailable"
-        else:
-            lat, long = lat_long
-            self.ids.main_label.text = (
-                f"Latitude: {lat:.4f}\n"
-                f"Longitude: {long:.4f}"
-            )
-    def show_coming_soon(self, feature):
-        popup = Popup(
-            title="Coming Soon",
-            content=Label(
-                text=f"{feature} is currently under development."
-            ),
-            size_hint=(0.7, 0.4)
-        )
-        popup.open()
-
-    def btn_exit(self) -> None:
-        """defines the behavior of the exit button."""
-
-        popup = ExitPopup()
-        popup.open(self)
-
-    def btn_highlevelrpt(self):
-        on_release: app.sm.current = "highlevelrpt"
+    pass
 
 class ExitPopup(Popup):
     """an exit confirmation popup."""
@@ -68,6 +38,41 @@ class TrashTrackApp(App):
         self.sm.add_widget(report_screen)
 
         return self.sm
+
+    def btn_start(self) -> None:
+        """defines the behavior of the start button."""
+        engine = GeocoderEngine()
+        lat_long = engine.get_user_lat_long()
+
+        if lat_long is None:
+            self.ids.main_label.text = "Location unavailable"
+        else:
+            lat, long = lat_long
+            self.ids.main_label.text = (
+                f"Latitude: {lat:.4f}\n"
+                f"Longitude: {long:.4f}"
+            )
+
+    def show_coming_soon(self, feature):
+        popup = Popup(
+            title="Coming Soon",
+            content=Label(
+                text=f"{feature} is currently under development."
+            ),
+            size_hint=(0.7, 0.4)
+        )
+        popup.open()
+
+    def btn_exit(self) -> None:
+        """defines the behavior of the exit button."""
+
+        popup = ExitPopup()
+        popup.open(self)
+
+    def btn_highlevelrpt(self):
+        on_release: app.sm.current = "highlevelrpt"
+
+
 
 if __name__ == '__main__':
     TrashTrackApp().run()

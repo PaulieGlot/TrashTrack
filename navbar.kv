@@ -11,14 +11,14 @@
         size_hint_y: None
         height: root.width / 5
         background_normal: "assets/icons/login.png"
-        on_release: app.root.show_coming_soon("Login")
+        on_release: app.show_coming_soon("Login")
 
     Button:
         id: user_rpt
         size_hint_y: None
         height: root.width / 5
         background_normal: "assets/icons/user_rpt.png"
-        on_release: app.root.show_coming_soon("User Reports")
+        on_release: app.show_coming_soon("User Reports")
         
 
     Button:
@@ -26,7 +26,7 @@
         size_hint_y: None
         height: root.width / 5
         background_normal: "assets/icons/start.png"
-        on_release: app.root.btn_start()
+        on_release: app.btn_start()
 
     Button:
         id: highlevelrpt
@@ -40,4 +40,4 @@
         size_hint_y: None
         height: root.width / 5
         background_normal: "assets/icons/exit.png"
-        on_release: app.root.btn_exit()
+        on_release: app.btn_exit()

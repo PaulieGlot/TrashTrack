@@ -1,5 +1,7 @@
-class UserSchema:
+from pydantic import BaseModel
+
+class UserSchema(BaseModel):
     ...
 
-class WalkSchema:
+class WalkSchema(BaseModel):
     ...

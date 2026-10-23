@@ -1,31 +1,33 @@
+
 from kivy.app import App
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
 from kivy.uix.screenmanager import Screen, ScreenManager
 from kivy.lang import Builder
 from kivy.uix.label import Label
+
 from utils.geocoder_engine import GeocoderEngine
-from pymongo import MongoClient
 
 Builder.load_file("high_level_rpt.kv")
+
 
 class AppGrid(GridLayout):
     """the application content class."""
     pass
 
+
 class ExitPopup(Popup):
     """an exit confirmation popup."""
     pass
+
 
 class HighLevelReportScreen(Screen):
     pass
 
 
-
 class TrashTrackApp(App):
     """the root application class."""
     def build(self):
-        """builds and launches the application."""
         self.sm = ScreenManager()
 
         # Main screen
@@ -44,11 +46,14 @@ class TrashTrackApp(App):
         engine = GeocoderEngine()
         lat_long = engine.get_user_lat_long()
 
+        main_screen = self.sm.get_screen("main")
+        app_grid = main_screen.children[0]
+
         if lat_long is None:
-            self.ids.main_label.text = "Location unavailable"
+            app_grid.ids.main_label.text = "Location unavailable"
         else:
             lat, long = lat_long
-            self.ids.main_label.text = (
+            app_grid.ids.main_label.text = (
                 f"Latitude: {lat:.4f}\n"
                 f"Longitude: {long:.4f}"
             )
@@ -67,12 +72,11 @@ class TrashTrackApp(App):
         """defines the behavior of the exit button."""
 
         popup = ExitPopup()
-        popup.open(self)
+        popup.open()
 
     def btn_highlevelrpt(self):
         on_release: app.sm.current = "highlevelrpt"
 
 
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     TrashTrackApp().run()

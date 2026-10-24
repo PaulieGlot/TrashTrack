@@ -1,8 +1,4 @@
-# Buildozer incidentals
-.buildozer
 
-# Release files
-bin
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -37,7 +33,6 @@ MANIFEST
 #   before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
-
 # Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
@@ -222,3 +217,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Buildozer incidentals
+.buildozer
+!deployment/buildozer.spec
+
+# Release files
+bin

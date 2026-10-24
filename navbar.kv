@@ -11,14 +11,14 @@
         size_hint_y: None
         height: root.width / 5
         background_normal: "assets/icons/login.png"
-        on_release: app.show_coming_soon("Login")
+        on_release: app.sm.current = "user_login"
 
     Button:
         id: user_rpt
         size_hint_y: None
         height: root.width / 5
         background_normal: "assets/icons/user_rpt.png"
-        on_release: app.show_coming_soon("User Reports")
+        on_release: app.sm.current = "low_level_rpt"
         
 
     Button:

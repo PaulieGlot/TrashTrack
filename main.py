@@ -94,7 +94,10 @@ class TrashTrackApp(App):
             self.update_ui_label("Location unavailable\n(Waiting for GPS satellite lock...)")
         else:
             lat, long = lat_long
-            self.update_ui_label(f"Latitude: {lat:.4f}\nLongitude: {long:.4f}")
+            self.update_ui_label(
+                f"Latitude: {lat:.4f}\n"
+                f"Longitude: {long:.4f}"
+            )
 
     def show_coming_soon(self, feature):
         popup = Popup(

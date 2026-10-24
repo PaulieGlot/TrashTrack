@@ -26,4 +26,6 @@ export PIP_CONSTRAINT="$(cd "$(dirname "$0")" && pwd)/android-pip-constraints.tx
 
 python3 -m pip install --user --break-system-packages --upgrade pip
 python3 -m pip install --user --break-system-packages "Cython==0.29.37" buildozer
+cd deployment
 buildozer android debug
+cd ..

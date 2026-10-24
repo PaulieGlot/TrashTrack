@@ -1,4 +1,8 @@
-sudo groupadd docker
-sudo usermod -aG docker $USER
-newgrp docker
-docker run -it --rm -v "$(pwd)":/app -w /app ubuntu:latest bash -c "bash make_apk.sh"
+CONTAINER="buildozer-dev"
+
+if [ ! "$(docker ps -q -f name=^${CONTAINER}$)" ]; then
+    docker rm -f $CONTAINER 2>/dev/null
+    docker run -d --name $CONTAINER -v "$(pwd)":/app -w /app ubuntu:latest tail -f /dev/null
+fi
+
+docker exec -it $CONTAINER bash "deployment/make_apk.sh"

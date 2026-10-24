@@ -15,7 +15,7 @@ package.name = trashtrack
 package.domain = org.test
 
 # (str) Source code where the main.py live
-source.dir = .
+source.dir = ..
 
 # (list) Source files to include (leave empty to include all the files)
 source.include_exts = py,png,jpg,kv,atlas
@@ -42,8 +42,7 @@ version = 0.1
 
 # (list) Application requirements
 # comma separated e.g. requirements = sqlite3,kivy
-requirements = python3,kivy,geocoder
-
+requirements = python3, kivy, sdl2, pyjnius, openssl, requests, certifi, chardet, geocoder, urllib3, idna, filetype, six
 # (str) Custom source folders for requirements
 # Sets custom source for any requirements with recipes
 # requirements.source.kivy = ../../kivy

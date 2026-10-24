@@ -5,7 +5,7 @@ class WalkRecord():
     """class defining attributes and methods for building a walk record which can be stored in a mongo database."""
     def __init__(self) -> None:
         """very basic constructor."""
-        self.id: UUID = uuid4()
+        self.walk_id: UUID = uuid4()
         self.coords_list: list[tuple[float, float]] = []
         self.total_weight_oz: float = 0
         self.weight_per_point_oz: float = 0
@@ -29,7 +29,12 @@ class WalkRecord():
 
     def __str__(self) -> str:
         """defines user-readable string representation"""
-        string_representation = ...
+        string_representation = (
+            f"""WalkRecord Object with ID {self.walk_id}\n"""
+            f"""Associated with User ID {self.associated_user_id}\n"""
+            f"""Contains {len(self.coords_list)} recorded locations\n"""
+            f"""Accounts {self.total_weight_oz} of garbage - {self.weight_per_point_oz} per recorded location\n"""
+        )
         return string_representation
 
 

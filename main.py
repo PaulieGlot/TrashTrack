@@ -1,4 +1,5 @@
 
+from kivy import app
 from kivy.app import App
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
@@ -9,6 +10,8 @@ from kivy.uix.label import Label
 from utils.geocoder_engine import GeocoderEngine
 
 Builder.load_file("high_level_rpt.kv")
+Builder.load_file("low_level_rpt.kv")
+Builder.load_file("user_login.kv")
 
 
 class AppGrid(GridLayout):
@@ -22,6 +25,12 @@ class ExitPopup(Popup):
 
 
 class HighLevelReportScreen(Screen):
+    pass
+
+class LowLevelReportScreen(Screen):
+    pass
+
+class UserScreen(Screen):
     pass
 
 
@@ -38,6 +47,14 @@ class TrashTrackApp(App):
         # High Level Reports screen
         report_screen = HighLevelReportScreen(name="high_level_rpt")
         self.sm.add_widget(report_screen)
+
+        # Low Level Reports screen
+        low_level_report_screen = LowLevelReportScreen(name="low_level_rpt")
+        self.sm.add_widget(low_level_report_screen)
+
+        # User screen
+        user_screen = UserScreen(name="user_login")
+        self.sm.add_widget(user_screen)
 
         return self.sm
 
@@ -74,8 +91,14 @@ class TrashTrackApp(App):
         popup = ExitPopup()
         popup.open()
 
+    def btn_lowlevelrpt(self):
+        on_release: app.sm.current = "lowlevelrpt"
+
     def btn_highlevelrpt(self):
         on_release: app.sm.current = "highlevelrpt"
+
+    def btn_userlogin(self):
+        on_release: app.sm.current = "userlogin"
 
 
 if __name__ == "__main__":

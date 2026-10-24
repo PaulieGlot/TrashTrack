@@ -1,0 +1,43 @@
+<NavBar@BoxLayout>
+    id: navbar
+    orientation: "horizontal"
+    size_hint_y: None
+    height: 80
+    padding: 20, 10
+    spacing: 0
+
+    Button:
+        id: login
+        size_hint_y: None
+        height: root.width / 5
+        background_normal: "assets/icons/login.png"
+        on_release: app.sm.current = "user_login"
+
+    Button:
+        id: user_rpt
+        size_hint_y: None
+        height: root.width / 5
+        background_normal: "assets/icons/user_rpt.png"
+        on_release: app.sm.current = "low_level_rpt"
+        
+
+    Button:
+        id: start
+        size_hint_y: None
+        height: root.width / 5
+        background_normal: "assets/icons/start.png"
+        on_release: app.btn_start()
+
+    Button:
+        id: highlevelrpt
+        size_hint_y: None
+        height: root.width / 5
+        background_normal: "assets/icons/high_level_rpt.png"
+        on_release: app.sm.current = "high_level_rpt"
+
+    Button:
+        id: exit
+        size_hint_y: None
+        height: root.width / 5
+        background_normal: "assets/icons/exit.png"
+        on_release: app.btn_exit()

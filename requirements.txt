@@ -3,3 +3,4 @@ geocoder
 pymongo
 fastapi
 pydantic
+beanie

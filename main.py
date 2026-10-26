@@ -93,13 +93,13 @@ class TrashTrackApp(MDApp):
         popup.open()
 
     def btn_lowlevelrpt(self):
-        self.sm.current = "lowlevelrpt"
+        self.sm.current = "low_level_rpt"
 
     def btn_highlevelrpt(self):
-        self.sm.current = "highlevelrpt"
+        self.sm.current = "high_level_rpt"
 
     def btn_userlogin(self):
-        self.sm.current = "userlogin"
+        self.sm.current = "user_login"
 
 
 if __name__ == "__main__":

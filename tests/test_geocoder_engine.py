@@ -4,6 +4,7 @@ from utils.geocoder_engine import GeocoderEngine
 
 @pytest.fixture
 def engine():
+    """mocked GeocoderEngine"""
     return GeocoderEngine()
 
 

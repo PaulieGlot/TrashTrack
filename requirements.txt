@@ -4,3 +4,5 @@ pymongo
 fastapi
 pydantic
 beanie
+uvicorn
+motor

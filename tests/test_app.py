@@ -63,3 +63,22 @@ def test_show_coming_soon_opens_popup(mock_popup_cls, mock_app):
 
     mock_app.show_coming_soon("Analytics")
     mock_popup_instance.open.assert_called_once()
+
+
+def test_btn_lowlevelrpt_navigation(mock_app):
+    """ensure that low level report screen navigation updates current screen manager target."""
+    mock_app.btn_lowlevelrpt()
+    assert mock_app.sm.current == "low_level_rpt"
+
+
+def test_btn_highlevelrpt_navigation(mock_app):
+    """ensure that high level report screen navigation updates current screen manager target."""
+    mock_app.btn_highlevelrpt()
+    assert mock_app.sm.current == "high_level_rpt"
+
+
+def test_btn_userlogin_navigation(mock_app):
+    """ensure that user login screen navigation updates current screen manager target."""
+    mock_app.btn_userlogin()
+    assert mock_app.sm.current == "user_login"
+    

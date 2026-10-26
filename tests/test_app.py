@@ -1,0 +1,45 @@
+
+import pytest
+from unittest.mock import MagicMock, patch
+
+# prevent Kivy from loading KV files during initialization - since we are only wanting to test pure logic, we mock Builder.load_file before importing the app
+with patch('kivy.lang.Builder.load_file') as mock_load:
+    from main import TrashTrackApp
+
+
+@pytest.fixture
+def mock_app():
+    """mocked instance of TrashTrackApp"""
+    app = TrashTrackApp()
+    
+    app.sm = MagicMock()
+    app.main_screen = MagicMock()
+    app.app_grid = MagicMock()
+    
+    app.sm.get_screen.return_value = app.main_screen
+    app.main_screen.children = [app.app_grid]
+    
+    return app
+
+
+@patch("main.GeocoderEngine")
+def test_btn_start_location_success(mock_engine_cls, mock_app):
+    """ensure that the label correctly updates when coordinates are found"""
+    mock_engine_inst = MagicMock()
+    mock_engine_inst.get_user_lat_long.return_value = (41.878123, -87.629789)
+    mock_engine_cls.return_value = mock_engine_inst
+
+    mock_app.btn_start()
+    expected_text = "Latitude: 41.8781\nLongitude: -87.6298"
+    assert mock_app.app_grid.ids.main_label.text == expected_text
+
+
+@patch("main.GeocoderEngine")
+def test_btn_start_location_unavailable(mock_engine_cls, mock_app):
+    """ensure the label correctly updates when geolocation returns None"""
+    mock_engine_inst = MagicMock()
+    mock_engine_inst.get_user_lat_long.return_value = None
+    mock_engine_cls.return_value = mock_engine_inst
+
+    mock_app.btn_start()
+    assert mock_app.app_grid.ids.main_label.text == "Location unavailable"

@@ -43,3 +43,23 @@ def test_btn_start_location_unavailable(mock_engine_cls, mock_app):
 
     mock_app.btn_start()
     assert mock_app.app_grid.ids.main_label.text == "Location unavailable"
+
+
+@patch('main.ExitPopup')
+def test_btn_exit_opens_popup(mock_exit_popup_cls, mock_app):
+    """ensure that pressing the exit button triggers the ExitPopup"""
+    mock_popup_instance = MagicMock()
+    mock_exit_popup_cls.return_value = mock_popup_instance
+
+    mock_app.btn_exit()
+    mock_popup_instance.open.assert_called_once()
+
+
+@patch('main.Popup')
+def test_show_coming_soon_opens_popup(mock_popup_cls, mock_app):
+    """ensure that coming soon alerts correctly spawn message popup"""
+    mock_popup_instance = MagicMock()
+    mock_popup_cls.return_value = mock_popup_instance
+
+    mock_app.show_coming_soon("Analytics")
+    mock_popup_instance.open.assert_called_once()

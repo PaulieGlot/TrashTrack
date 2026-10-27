@@ -1,20 +1,28 @@
-# Database connection
 from uuid import UUID, uuid4
-#Import BaseSettings to manage application settings
 from pydantic_settings import BaseSettings
 import os
 from dotenv import load_dotenv
 from pymongo import MongoClient
 
-# Load the .env file
+# load .env file
 load_dotenv()
-DB_HOST=os.environ.get("DB_HOST")
-DB_PORT=os.environ.get(""DB_PORT", 27017")
-DB_USER=os.environ.get("DB_USER")
-DB_PASSWORD=os.environ.get("DB_PASSWORD")
-DB_NAME=os.environ.get("DB_NAME", "test")
-uri = "mongodb+srv://villarruelm_db_user:<db_password>@trashtrackdb.re9wiil.mongodb.net/"
+db_host=os.environ.get("DB_HOST")
+db_port=os.environ.get("DB_PORT", "27017")
+db_user=os.environ.get("DB_USER")
+db_password=os.environ.get("DB_PASSWORD")
+db_name=os.environ.get("DB_NAME", "TrashTrack")
+
+# ensure we have login creds
+if db_user and db_password:
+    # has to be strained through a url, so make sure we escape chars as needed
+    user_escaped = quote_plus(db_user)
+    pass_escaped = quote_plus(db_password)
+    uri = f"mongodb://{user_escaped}:{pass_escaped}@{db_host}:{db_port}/{db_name}?authSource=admin"
+else:
+    uri = f"mongodb://{db_host}:{db_port}/{db_name}"
+
 client = MongoClient(uri)
+
 try:
     client.admin.command("ping")
     print("Connected successfully")
@@ -26,23 +34,11 @@ except Exception as e:
 
 
 # create database 
-db = client['TrashTrack']
+db = client[db_name]
 
-# create collection/table
+# create collections
 collection = db['users']
-
-
 collection = db['walks']
-
-
-# Access the variables using os.environ
-port = os.environ.get("PORT", 3000)
-db_user = os.environ.get("DB_USER")
-
-print(f"Server running on port {port}")
-print(f"Database User: {db_user}")
-
-
 
 
 

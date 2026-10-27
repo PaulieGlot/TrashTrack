@@ -18,11 +18,13 @@ except Exception as e:
 
 
 # create database 
-db = client['sayan']
+db = client['TrashTrack']
 
 # create collection/table
-collection = db['user']
+collection = db['users']
 
+
+collection = db['walks']
 
 
 #Settings for MongoDB database

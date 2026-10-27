@@ -1,6 +1,29 @@
+# Database connection
 from uuid import UUID, uuid4
 #Import BaseSettings to manage application settings
 from pydantic_settings import BaseSettings
+
+from pymongo import MongoClient
+uri = "mongodb+srv://villarruelm_db_user:<db_password>@trashtrackdb.re9wiil.mongodb.net/"
+client = MongoClient(uri)
+try:
+    client.admin.command("ping")
+    print("Connected successfully")
+    client.close()
+
+except Exception as e:
+    raise Exception(
+        "The following error occurred: ", e)
+
+
+
+# create database 
+db = client['sayan']
+
+# create collection/table
+collection = db['user']
+
+
 
 #Settings for MongoDB database
 class Settings(BaseSettings):

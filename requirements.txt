@@ -3,6 +3,7 @@ geocoder
 pymongo
 fastapi
 pydantic
+pydantic-settings
 beanie
 uvicorn
 motor

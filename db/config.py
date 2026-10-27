@@ -1,8 +1,9 @@
 from uuid import UUID, uuid4
-from pydantic_settings import BaseSettings
+# from pydantic_settings import BaseSettings
 import os
 from dotenv import load_dotenv
 from pymongo import MongoClient
+from urllib.parse import quote_plus
 
 # load .env file
 load_dotenv()
@@ -27,7 +28,6 @@ try:
     client.admin.command("ping")
     print("Connected successfully")
     client.close()
-
 except Exception as e:
     raise Exception(
         "The following error occurred: ", e)
@@ -42,12 +42,11 @@ collection = db['walks']
 
 
 
-#Settings for MongoDB database
-#class Settings(BaseSettings):
-    #Address used to connect to Mongo DB
-    #mongodb_url: str
-
-    #Name of database use
-    #database_name: str
+# Settings for MongoDB database
+# class Settings(BaseSettings):
+#     #Address used to connect to Mongo DB
+#     mongodb_url: str
+#     Name of database use
+#     database_name: str
 
 

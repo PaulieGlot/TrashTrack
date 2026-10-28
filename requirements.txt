@@ -8,3 +8,4 @@ beanie
 uvicorn
 motor
 pytest
+geojson

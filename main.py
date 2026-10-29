@@ -14,6 +14,7 @@ Builder.load_file("low_level_rpt.kv")
 Builder.load_file("user_login.kv")
 
 
+
 class AppGrid(GridLayout):
     """the application content class."""
     pass
@@ -31,7 +32,15 @@ class LowLevelReportScreen(Screen):
     pass
 
 class UserScreen(Screen):
-    pass
+    def check_login(self):
+        username = self.ids.username_input.text
+        password = self.ids.password_input.text
+
+        if username == "admin" and password == "trash123":
+            self.ids.login_message.text = "Login successful!"
+            self.manager.current = "main"
+        else:
+            self.ids.login_message.text = "Incorrect username or password."
 
 
 class TrashTrackApp(App):
@@ -91,14 +100,26 @@ class TrashTrackApp(App):
         popup = ExitPopup()
         popup.open()
 
+
+    
     def btn_lowlevelrpt(self):
-        on_release: app.sm.current = "lowlevelrpt"
+        self.sm.current = "low_level_rpt"
 
     def btn_highlevelrpt(self):
-        on_release: app.sm.current = "highlevelrpt"
+        self.sm.current = "high_level_rpt"
 
     def btn_userlogin(self):
-        on_release: app.sm.current = "userlogin"
+        self.sm.current = "user_login"
+
+
+    #def btn_lowlevelrpt(self):
+    #    on_release: app.sm.current = "lowlevelrpt"
+    #
+    #def btn_highlevelrpt(self):
+    #    on_release: app.sm.current = "highlevelrpt"
+    #
+    #def btn_userlogin(self):
+    #    on_release: app.sm.current = "userlogin"
 
 
 if __name__ == "__main__":

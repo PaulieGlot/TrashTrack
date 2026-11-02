@@ -12,11 +12,11 @@ def create_user(user: UserSchema):
     ...
 
 @app.put('/users/{user_id}')
-def update_user():
+def update_user(user_id: str):
     ...
 
 @app.get('/users/{user_id}')
-def retrieve_user_walks():
+def retrieve_user_walks(user_id: str):
     ...
 
 

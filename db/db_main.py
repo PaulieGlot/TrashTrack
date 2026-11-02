@@ -11,11 +11,20 @@ def create_walk(walk: WalkSchema):
 def create_user(user: UserSchema):
     ...
 
-@app.put('')
-def update_user()
+@app.put('/users/{user_id}')
+def update_user():
+    ...
+
+@app.get('/users/{user_id}')
+def retrieve_user_walks():
+    ...
+
+
+@app.get('')
+def retrieve_geojson():
+    ...
 
 
 @app.get('/health')
 def retrieve_status():
     ...
-

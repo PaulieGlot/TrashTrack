@@ -6,12 +6,16 @@ from kivy.uix.popup import Popup
 from kivy.uix.screenmanager import Screen, ScreenManager
 from kivy.lang import Builder
 from kivy.uix.label import Label
-
 from utils.geocoder_engine import GeocoderEngine
+import threading
+import uvicorn
+from FastAPI import api
 
 Builder.load_file("high_level_rpt.kv")
 Builder.load_file("low_level_rpt.kv")
 Builder.load_file("user_login.kv")
+
+
 
 
 
@@ -110,16 +114,6 @@ class TrashTrackApp(App):
 
     def btn_userlogin(self):
         self.sm.current = "user_login"
-
-
-    #def btn_lowlevelrpt(self):
-    #    on_release: app.sm.current = "lowlevelrpt"
-    #
-    #def btn_highlevelrpt(self):
-    #    on_release: app.sm.current = "highlevelrpt"
-    #
-    #def btn_userlogin(self):
-    #    on_release: app.sm.current = "userlogin"
 
 
 if __name__ == "__main__":

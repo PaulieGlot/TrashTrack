@@ -1,0 +1,53 @@
+<UserScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        padding: 20
+        spacing: 10
+
+        Label:
+            text: "Welcome to Your User Profile"
+            size_hint_y: None
+            height: 50
+
+        Label:
+            text: "Username:"
+            size_hint_y: None
+            height: 30
+
+        TextInput:
+            id: username_input
+            hint_text: "Enter username"
+            multiline: False
+            size_hint_y: None
+            height: 45
+
+        Label:
+            text: "Password:"
+            size_hint_y: None
+            height: 30
+
+        TextInput:
+            id: password_input
+            hint_text: "Enter password"
+            password: True
+            multiline: False
+            size_hint_y: None
+            height: 45
+
+        Button:
+            text: "Login"
+            size_hint_y: None
+            height: 50
+            on_release: root.check_login()
+
+        Label:
+            id: login_message
+            text: ""
+            size_hint_y: None
+            height: 40
+
+        Button:
+            text: "Back to Home"
+            size_hint_y: None
+            height: 50
+            on_release: app.sm.current = "main"

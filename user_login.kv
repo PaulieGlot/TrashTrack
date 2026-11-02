@@ -1,3 +1,5 @@
+#: include navbar.kv
+
 <UserScreen>:
     BoxLayout:
         orientation: "vertical"
@@ -5,10 +7,53 @@
         spacing: 10
 
         Label:
-            text: "Welcome to Your User Profile"
+            text: "Welcome to TraskTrack"
+            font_size: 28
+            bold: True
+            size_hint_y: None
+            height: 80
+
+        Label:
+            text: "Log in to your account"
+            font_sez: 18
+            size_hint_y: None
+            height: 40
+
+        TextInput:
+            id: username
+            hint_text: "Enter your username"
+            multiline: False
+            size_hint_y: None
+            height: 50
+
+        TextInput:
+            id: password
+            hint_text: "Enter your password"
+            password: True
+            multiline: False
+            size_hint_y: None
+            height: 50
+
+        Label:
+            id: login_message
+            text: ""
+            color: 1, 0.3, 0.3, 1
+            size_hint_y: None
+            height: 35
+
+        Button: 
+            text: "Log in"
+            size_hint_y: None
+            height: 50
+            on_release:
+                login_message.text = "Please enter your username and password." if not username.text.strip() or not password.text else "Login service is not connected yet."
+
+        Widget:
 
         Button:
             text: "Back to Home"
             size_hint_y: None
-            height: root.width/5
+            height: 50
             on_release: app.sm.current = "main"
+
+        NavBar:

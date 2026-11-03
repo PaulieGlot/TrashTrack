@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from db.schema import UserSchema, WalkSchema
 from db.config import (
+    db,
     users_collection,
     walks_collection,
     connect_to_database,
@@ -57,7 +58,19 @@ async def delete_walk(walk_id: UUID):
 
 @api_instance.post('/users')
 async def create_user(user: UserSchema):
-    ...
+    user_data = user.model_dump(by_alias=True)
+
+    result = await users_collection.insert_one(user_data)
+
+    print("Inserted ID:", result.inserted_id)
+    print("Database:", users_collection.database.name)
+    print("Collections:", await db.list_collection_names())
+
+    return {
+        "code": "201",
+        "response": "Created",
+        "user": user.model_dump(mode="json")
+    }
 
 
 @api_instance.get('/users/{user_id}')
@@ -86,7 +99,9 @@ async def retrieve_geojson():
 
 @api_instance.get('/health')
 async def retrieve_status():
-    return {"status": "healthy"}
+    return {
+        "status": "alive"
+    }
 
 
 #####################################################

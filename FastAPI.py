@@ -74,7 +74,7 @@ async def create_user(user: UserSchema):
 
 
 @api_instance.get('/users/{user_id}')
-async def retrieve_user_walks(user_id: UUID):
+async def retrieve_user(user_id: UUID):
     ...
 
 

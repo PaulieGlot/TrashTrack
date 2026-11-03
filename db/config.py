@@ -21,6 +21,7 @@ db = client[db_name]
 
 users_collection = db["users"]
 walks_collection = db["walks"]
+geojson_collection = db["geojson"]
 
 
 async def connect_to_database():
@@ -35,6 +36,9 @@ async def connect_to_database():
 
         if "walks" not in existing_collections:
             await db.create_collection("walks")
+        
+        if "geojson" not in existing_collections:
+            await db.create_collection("geojson")
         print("Collections verified!")
 
 

@@ -56,6 +56,9 @@ async def delete_walk(walk_id: UUID):
 #                       USERS                       #
 #####################################################
 
+DELETED_USER_ID = UUID("00000000-0000-0000-0000-000000000000")
+
+
 @api_instance.post('/users')
 async def create_user(user: UserSchema):
     user_data = user.model_dump(by_alias=True)
@@ -111,9 +114,18 @@ async def delete_user(user_id: UUID):
             detail="User not found"
         )
 
+    await walks_collection.update_many(
+        # where
+        {"walk_creator_id": user_id},
+
+        {"$set": {
+            "walk_creator_id": DELETED_USER_ID
+        }}
+    )
+
     return {
         "code": 200,
-        "response": "Deleted"
+        "response": "Deleted, walks assigned to null user"
     }
 
 

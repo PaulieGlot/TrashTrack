@@ -100,7 +100,21 @@ async def update_user(user_id: UUID, user_name: str):
 
 @api_instance.delete('/users/{user_id}')
 async def delete_user(user_id: UUID):
-    ...
+
+    result = await users_collection.delete_one({
+        "_id": user_id
+    })
+
+    if result.deleted_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    return {
+        "code": 200,
+        "response": "Deleted"
+    }
 
 
 #####################################################

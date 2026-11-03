@@ -3,6 +3,7 @@ from db.schema import UserSchema, WalkSchema
 from db.config import collection
 from uuid import UUID
 
+api_instance = FastAPI()
 
 #####################################################
 #                      WALKS                        #

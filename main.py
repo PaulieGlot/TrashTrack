@@ -9,10 +9,16 @@ from kivy.uix.label import Label
 from kivymd.uix.button import MDIconButton
 
 from utils.geocoder_engine import GeocoderEngine
+import threading
+import uvicorn
+from FastAPI import api
 
 Builder.load_file("high_level_rpt.kv")
 Builder.load_file("low_level_rpt.kv")
 Builder.load_file("user_login.kv")
+
+
+
 
 
 class AppGrid(GridLayout):
@@ -32,7 +38,15 @@ class LowLevelReportScreen(Screen):
     pass
 
 class UserScreen(Screen):
-    pass
+    def check_login(self):
+        username = self.ids.username_input.text
+        password = self.ids.password_input.text
+
+        if username == "admin" and password == "trash123":
+            self.ids.login_message.text = "Login successful!"
+            self.manager.current = "main"
+        else:
+            self.ids.login_message.text = "Incorrect username or password."
 
 
 class TrashTrackApp(MDApp):
@@ -92,6 +106,8 @@ class TrashTrackApp(MDApp):
         popup = ExitPopup()
         popup.open()
 
+
+    
     def btn_lowlevelrpt(self):
         self.sm.current = "low_level_rpt"
 

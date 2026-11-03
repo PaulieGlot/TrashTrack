@@ -75,7 +75,22 @@ async def create_user(user: UserSchema):
 
 @api_instance.get('/users/{user_id}')
 async def retrieve_user(user_id: UUID):
-    ...
+
+    user = await users_collection.find_one({
+        "_id": user_id
+    })
+
+    if user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    return {
+        "code": 200,
+        "response": "Retrieved",
+        "user": UserSchema.model_validate(user).model_dump(mode="json")
+    }
 
 
 @api_instance.put('/users/{user_id}')

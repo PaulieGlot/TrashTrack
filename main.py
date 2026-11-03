@@ -11,7 +11,7 @@ from kivymd.uix.button import MDIconButton
 from utils.geocoder_engine import GeocoderEngine
 import threading
 import uvicorn
-from FastAPI import api
+# from FastAPI import api
 
 Builder.load_file("high_level_rpt.kv")
 Builder.load_file("low_level_rpt.kv")

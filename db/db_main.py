@@ -2,51 +2,81 @@ from fastapi import FastAPI
 from db.schema import UserSchema, WalkSchema
 from db.config import collection
 from uuid import UUID
+import asyncio
+import uvicorn
 
 api_instance = FastAPI()
 
 #####################################################
+#                       TEST                        #
+#####################################################
+@api_instance.get('/')
+def read_root():
+    return {"message": "Hello, FastAPI!"}
+
+
+#####################################################
 #                      WALKS                        #
 #####################################################
-@app.post('/walks')
+@api_instance.post('/walks')
 def create_walk(walk: WalkSchema):
     ...
 
 
-@app.delete('/walks/{walk_id}')
+@api_instance.delete('/walks/{walk_id}')
 def delete_walk(walk_id: UUID):
     ...
 
 #####################################################
 #                       USERS                       #
 #####################################################
-@app.post('/users')
+@api_instance.post('/users')
 def create_user(user: UserSchema):
     ...
 
 
-@app.get('/users/{user_id}')
+@api_instance.get('/users/{user_id}')
 def retrieve_user_walks(user_id: UUID):
     ...
 
 
-@app.put('/users/{user_id}')
+@api_instance.put('/users/{user_id}')
 def update_user(user_id: UUID, user_name: str):
     ...
 
 
-@app.delete('/users/{user_id}')
+@api_instance.delete('/users/{user_id}')
 def delete_user(user_id: UUID):
     ...
 
 #####################################################
 #                       REPORTS                     #
 #####################################################
-@app.get('')
+@api_instance.get('')
 def retrieve_geojson():
     ...
 
 
-@app.get('/health')
+@api_instance.get('/health')
 def retrieve_status():
     ...
+
+
+
+
+async def start_uvicorn():
+    config = uvicorn.Config(
+        api_instance,
+        host="127.0.0.1",
+        port=8000
+    )
+    server = uvicorn.Server(config)
+    await server.serve()
+
+async def main():
+    await asyncio.gather(
+        start_uvicorn()
+    )
+
+if __name__ == "__main__":
+    asyncio.run(main())

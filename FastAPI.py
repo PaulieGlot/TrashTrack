@@ -44,7 +44,37 @@ async def read_root():
 
 @api_instance.post('/walks')
 async def create_walk(walk: WalkSchema):
-    ...
+    walk_data = walk.model_dump(by_alias=True)
+
+    result = await walks_collection.insert_one(walk_data)
+    
+    print("Inserted ID:", result.inserted_id)
+    print("Database:", walks_collection.database.name)
+    print("Collections:", await db.list_collection_names())
+
+    user_result = await users_collection.update_one(
+        {"_id": walk.walk_creator_id},
+        {
+            "$push": {
+                "user_walks": result.inserted_id
+            }
+        }
+    )
+
+    if user_result.matched_count == 0:
+        await walks_collection.delete_one({"_id": result.inserted_id})
+
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    return {
+        "code": 201,
+        "response": "Created",
+        "walk": walk.model_dump(mode="json")
+    }
+
 
 
 @api_instance.delete('/walks/{walk_id}')
@@ -130,7 +160,7 @@ async def delete_user(user_id: UUID):
 
 
 #####################################################
-#                       REPORTS                     #
+#                   REPORTS                         #
 #####################################################
 
 @api_instance.get('/geojson')

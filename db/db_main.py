@@ -4,7 +4,9 @@ from db.config import collection
 from uuid import UUID
 
 
-# WALKS
+#####################################################
+#                      WALKS                        #
+#####################################################
 @app.post('/walks')
 def create_walk(walk: WalkSchema):
     ...
@@ -14,8 +16,9 @@ def create_walk(walk: WalkSchema):
 def delete_walk(walk_id: UUID):
     ...
 
-
-# USERS
+#####################################################
+#                       USERS                       #
+#####################################################
 @app.post('/users')
 def create_user(user: UserSchema):
     ...
@@ -35,8 +38,9 @@ def update_user(user_id: UUID, user_name: str):
 def delete_user(user_id: UUID):
     ...
 
-
-# REPORTS
+#####################################################
+#                       REPORTS                     #
+#####################################################
 @app.get('')
 def retrieve_geojson():
     ...

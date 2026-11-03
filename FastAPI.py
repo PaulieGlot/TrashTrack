@@ -1,6 +1,6 @@
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from db.schema import UserSchema, WalkSchema
 from db.config import (
     db,

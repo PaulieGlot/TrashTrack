@@ -30,5 +30,11 @@ class WalkSchema(BaseModel):
 
 class GeojsonPointSchema(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
+
+    point_id: UUID = Field(
+        default_factory=uuid4,
+        alias="_id"
+    )
+
     point_coords: tuple[float, float]
     point_weight_oz: float

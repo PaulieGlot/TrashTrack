@@ -28,13 +28,29 @@ class WalkSchema(BaseModel):
     walk_weight_oz: float
 
 
-class GeojsonPointSchema(BaseModel):
+class GeojsonGeometrySchema(BaseModel):
+
+    type: str = "Point"
+
+    coordinates: tuple[float, float]
+
+
+class GeojsonPropertiesSchema(BaseModel):
+
+    weight_oz: float
+
+
+class GeojsonFeatureSchema(BaseModel):
+
     model_config = ConfigDict(populate_by_name=True)
 
-    point_id: UUID = Field(
+    feature_id: UUID = Field(
         default_factory=uuid4,
         alias="_id"
     )
 
-    point_coords: tuple[float, float]
-    point_weight_oz: float
+    type: str = "Feature"
+
+    geometry: GeojsonGeometrySchema
+
+    properties: GeojsonPropertiesSchema

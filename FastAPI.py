@@ -1,7 +1,13 @@
 
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
-from db.schema import UserSchema, WalkSchema, GeojsonPointSchema
+from db.schema import (
+    UserSchema,
+    WalkSchema,
+    GeojsonFeatureSchema,
+    GeojsonGeometrySchema,
+    GeojsonPropertiesSchema
+)
 from db.config import (
     db,
     users_collection,
@@ -70,22 +76,32 @@ async def create_walk(walk: WalkSchema):
             detail="User not found"
         )
 
-    geojson_points = []
-    weight_per_point_oz = walk.walk_weight_oz / len(walk.walk_coords)
+    geojson_features = []
+
+    weight_per_point_oz = (
+        walk.walk_weight_oz / len(walk.walk_coords)
+    )
 
     for coords in walk.walk_coords:
 
-        point = GeojsonPointSchema(
-            point_coords = coords,
-            point_weight_oz = weight_per_point_oz
+        feature = GeojsonFeatureSchema(
+            geometry=GeojsonGeometrySchema(
+                coordinates=coords
+            ),
+            properties=GeojsonPropertiesSchema(
+                weight_oz=weight_per_point_oz
+            )
         )
 
-        geojson_points.append(
-            point.model_dump(by_alias=True)
+        geojson_features.append(
+            feature.model_dump(
+                by_alias=True,
+                mode="python"
+            )
         )
 
-    if geojson_points:
-        await geojson_collection.insert_many(geojson_points)
+    if geojson_features:
+        await geojson_collection.insert_many(geojson_features)
 
     return {
         "code": 201,

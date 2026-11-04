@@ -6,6 +6,7 @@ apt-get install -y \
   autoconf \
   build-essential \
   cmake \
+  curl \
   git \
   libffi-dev \
   libltdl-dev \
@@ -26,6 +27,15 @@ export PIP_CONSTRAINT="$(cd "$(dirname "$0")" && pwd)/android-pip-constraints.tx
 
 python3 -m pip install --user --break-system-packages --upgrade pip
 python3 -m pip install --user --break-system-packages "Cython==0.29.37" buildozer
+
+NDK_ZIP="/root/.buildozer/android/platform/android-ndk-r28c-linux.zip"
+if [ -f "$NDK_ZIP" ]; then
+    if ! unzip -t "$NDK_ZIP" &>/dev/null; then
+        echo "⚠️ Found corrupted NDK zip file, removing to force re-download..."
+        rm -f "$NDK_ZIP"
+    fi
+fi
+
 cd deployment
 buildozer android debug
 cd ..

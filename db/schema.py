@@ -24,7 +24,7 @@ class WalkSchema(BaseModel):
     )
 
     walk_creator_id: UUID
-    walk_coords: list[tuple[float, float]]
+    walk_coords: list[tuple[float, float]] = Field(min_length=1)
     walk_weight_oz: float
 
 

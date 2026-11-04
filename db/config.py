@@ -1,0 +1,53 @@
+
+import os
+from dotenv import load_dotenv
+from pymongo import AsyncMongoClient
+
+load_dotenv()
+
+mongo_uri = os.getenv("MONGO_URI")
+db_name = os.getenv("DB_NAME", "TrashTrack")
+
+if not mongo_uri:
+    raise ValueError("MONGO_URI is missing from .env")
+
+client = AsyncMongoClient(
+    mongo_uri,
+    uuidRepresentation="standard",
+    serverSelectionTimeoutMS=10000
+)
+
+db = client[db_name]
+
+users_collection = db["users"]
+walks_collection = db["walks"]
+geojson_collection = db["geojson"]
+
+
+async def connect_to_database():
+    try:
+        await client.admin.command("ping")
+        print("Connected successfully!")
+
+        existing_collections = await db.list_collection_names()
+
+        if "users" not in existing_collections:
+            await db.create_collection("users")
+
+        if "walks" not in existing_collections:
+            await db.create_collection("walks")
+        
+        if "geojson" not in existing_collections:
+            await db.create_collection("geojson")
+        print("Collections verified!")
+
+
+
+    except Exception as e:
+        raise ConnectionError(
+            f"MongoDB connection failed: {e}"
+        ) from e
+
+
+async def close_database_connection():
+    await client.close()

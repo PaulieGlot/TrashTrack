@@ -1,3 +1,5 @@
+#: include navbar.kv
+
 <HighLevelReportScreen>:
     BoxLayout:
         orientation: "vertical"
@@ -12,3 +14,5 @@
             size_hint_y: None
             height: root.width/5
             on_release: app.sm.current = "main"
+
+        NavBar:

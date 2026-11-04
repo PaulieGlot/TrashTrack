@@ -6,6 +6,7 @@ from db.config import (
     db,
     users_collection,
     walks_collection,
+    geojson_collection,
     connect_to_database,
     close_database_connection
 )

@@ -199,7 +199,18 @@ async def delete_user(user_id: UUID):
 
 @api_instance.get('/geojson')
 async def retrieve_geojson():
-    ...
+
+    cursor = geojson_collection.find({})
+
+    features = await cursor.to_list(length=None)
+
+    for feature in features:
+        feature.pop("_id", None)
+
+    return {
+        "type": "FeatureCollection",
+        "features": features
+    }
 
 
 @api_instance.get('/health')

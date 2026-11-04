@@ -1,11 +1,18 @@
 
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
-from db.schema import UserSchema, WalkSchema
+from db.schema import (
+    UserSchema,
+    WalkSchema,
+    GeojsonFeatureSchema,
+    GeojsonGeometrySchema,
+    GeojsonPropertiesSchema
+)
 from db.config import (
     db,
     users_collection,
     walks_collection,
+    geojson_collection,
     connect_to_database,
     close_database_connection
 )
@@ -68,6 +75,33 @@ async def create_walk(walk: WalkSchema):
             status_code=404,
             detail="User not found"
         )
+
+    geojson_features = []
+
+    weight_per_point_oz = (
+        walk.walk_weight_oz / len(walk.walk_coords)
+    )
+
+    for coords in walk.walk_coords:
+
+        feature = GeojsonFeatureSchema(
+            geometry=GeojsonGeometrySchema(
+                coordinates=coords
+            ),
+            properties=GeojsonPropertiesSchema(
+                weight_oz=weight_per_point_oz
+            )
+        )
+
+        geojson_features.append(
+            feature.model_dump(
+                by_alias=True,
+                mode="python"
+            )
+        )
+
+    if geojson_features:
+        await geojson_collection.insert_many(geojson_features)
 
     return {
         "code": 201,
@@ -165,7 +199,18 @@ async def delete_user(user_id: UUID):
 
 @api_instance.get('/geojson')
 async def retrieve_geojson():
-    ...
+
+    cursor = geojson_collection.find({})
+
+    features = await cursor.to_list(length=None)
+
+    for feature in features:
+        feature.pop("_id", None)
+
+    return {
+        "type": "FeatureCollection",
+        "features": features
+    }
 
 
 @api_instance.get('/health')

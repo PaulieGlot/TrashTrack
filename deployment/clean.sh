@@ -1,0 +1,1 @@
+sudo rm -rf .buildozer/ .buildozer_global_cache/

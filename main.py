@@ -1,4 +1,5 @@
 import os
+import sys
 
 os.environ.setdefault("KIVY_NO_ARGS", "1")
 os.environ.setdefault("KIVY_WINDOW", "sdl2")

@@ -1,13 +1,15 @@
 import os
+
 os.environ.setdefault("KIVY_NO_ARGS", "1")
 os.environ.setdefault("KIVY_WINDOW", "sdl2")
 
 from kivy.config import Config
-Config.set("input", "mtdev", "disabled")
+Config.set("input", "mtdev", "disable")
+Config.set("input", "hidinput", "disable")
 Config.set("input", "mouse", "mouse,disable_on_activity")
 
-from kivy import app
 from kivymd.app import MDApp
+
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
 from kivy.uix.screenmanager import Screen, ScreenManager

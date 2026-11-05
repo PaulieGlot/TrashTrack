@@ -19,6 +19,16 @@ from uuid import UUID
 from bson import ObjectId
 import uvicorn
 
+# David's imports for graph creation
+import io
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+
+from fastapi.responses import StreamingResponse
+
 
 #####################################################
 #                  DATABASE LIFESPAN                #
@@ -245,3 +255,98 @@ if __name__ == "__main__":
         host="127.0.0.1",
         port=8000
     )
+
+#####################################################
+#                    LOW LEVEL REPORTS              #
+#####################################################
+
+@api_instance.get("/plot")
+async def get_plot():
+
+    # Retrieve walks from MongoDB
+    walks = await walks_collection.find(
+        {},
+        {"walk_weight_oz": 1, "_id": 0}
+    ).to_list(length=1000)
+
+    # Extract trash weight from each walk
+    x = []
+    y = []
+
+    for index, walk in enumerate(walks, start=1):
+
+        weight = walk.get("walk_weight_oz")
+
+        if weight is not None:
+            x.append(index)
+            y.append(float(weight))
+
+    # Create graph
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    if y:
+        ax.plot(x, y, marker="o", color="green")
+
+        ax.set_title("TrashTrack Trash Collection Report")
+        ax.set_xlabel("Walk Number")
+        ax.set_ylabel("Trash Collected (oz)")
+
+        ax.grid(True)
+
+    else:
+        ax.text(
+            0.5,
+            0.5,
+            "No walking records available",
+            ha="center",
+            va="center"
+        )
+
+        ax.set_axis_off()
+
+    # Save graph into memory
+    buffer = io.BytesIO()
+
+    fig.savefig(
+        buffer,
+        format="png",
+        bbox_inches="tight"
+    )
+
+    buffer.seek(0)
+
+    plt.close(fig)
+
+    return StreamingResponse(
+        buffer,
+        media_type="image/png"
+    )
+
+#####################################################
+#                    Plot Creation                  #
+#####################################################
+
+class CreatePlotOne
+        @app.get("/plot")
+        def get_plot():
+
+            #temp data
+            x = [1, 2, 3, 4, 5]
+            y = [2, 6, 10, 14, 18]
+
+            fig, ax =plt.subplots
+            ax.plot(x, y, marker="o", color="r")
+            ax.set_title("TrashTrack temp data chart")
+            ax.set_xlabel("Trash collect")
+            ax.set_ylabel("Distance Traveled")
+
+            # saveing the plot into in-memory bytes buffer
+            buf = io.BytesIO()
+            fig.savefig(buf, format="png", bbox_inches="tight")
+            buf.seek(0)
+
+            # Clean up  current figure
+            plt.close(fig)
+
+            # Stream the image response
+            return StreamingResponse(buf, media_type="image/png")

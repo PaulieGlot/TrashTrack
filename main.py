@@ -80,22 +80,25 @@ class LowLevelReportScreen(Screen):
         try:
             response = requests.get(
                 f"{self.API_URL}/plot",
-                timeout=15
+            timeout=15
             )
 
             response.raise_for_status()
 
             image_data = response.content
 
-            # Display image on Kivy's main thread
+        # Send image to Kivy's main thread
             Clock.schedule_once(
                 lambda dt: self.display_plot(image_data)
             )
 
         except requests.RequestException as error:
 
+        # Save error message before scheduling callback
+            error_message = str(os.error)
+
             Clock.schedule_once(
-                lambda dt: self.show_plot_error(str(error))
+                lambda dt: self.show_plot_error(error_message)
             )
 
     def display_plot(self, image_data):

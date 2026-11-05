@@ -1,3 +1,10 @@
+import os
+os.environ.setdefault("KIVY_NO_ARGS", "1")
+os.environ.setdefault("KIVY_WINDOW", "sdl2")
+
+from kivy.config import Config
+Config.set("input", "mtdev", "disabled")
+Config.set("input", "mouse", "mouse,disable_on_activity")
 
 from kivy import app
 from kivymd.app import MDApp
@@ -7,29 +14,14 @@ from kivy.uix.screenmanager import Screen, ScreenManager
 from kivy.lang import Builder
 from kivy.uix.label import Label
 from kivymd.uix.button import MDIconButton
-
-from utils.geocoder_engine import GeocoderEngine
-import threading
-import uvicorn
-
-# David's imports for graph creation
-
-import io
-import os
-from dotenv import load_dotenv
-import matplotlib
-import matplotlib.pyplot as plt
-import matplotlib
-import requests
-import threading
-from io import BytesIO
-
 from kivy.clock import Clock
 from kivy.core.image import Image as CoreImage
 
-from kivy.config import Config
-Config.set("input", "mtdev", "disabled")
-matplotlib.use('Agg')
+from dotenv import load_dotenv
+import matplotlib.pyplot as plt
+import requests
+from threading import Thread
+from io import BytesIO
 
 load_dotenv()
 
@@ -73,7 +65,7 @@ class LowLevelReportScreen(Screen):
     def load_plot(self):
 
         # Run the API request in a background thread
-        threading.Thread(
+        Thread(
             target=self.fetch_plot,
             daemon=True
         ).start()

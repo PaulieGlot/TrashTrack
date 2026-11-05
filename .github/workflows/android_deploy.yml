@@ -1,58 +1,49 @@
-name: Android Build
+name: Build
 
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+on: [push, pull_request]
 
 jobs:
-  android:
-    runs-on: ubuntu-latest
+  build-android:
+    name: Build for Android
+    runs-on: ubuntu-22.04
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          python-version: '3.12'
+          distribution: temurin
+          java-version: "17"
 
       - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential \
-            git zip unzip \
-            openjdk-17-jdk \
-            python3-dev \
-            libffi-dev \
-            libssl-dev \
-            libsqlite3-dev \
-            zlib1g-dev \
-            libbz2-dev \
-            libreadline-dev \
-            libncursesw5-dev \
-            libgdbm-dev \
-            liblzma-dev \
-            libgl1 \
-            pkg-config
+            autoconf cmake libffi-dev libncurses5-dev libncursesw5-dev \
+            libssl-dev libtinfo5 libtool pkg-config unzip zip zlib1g-dev
 
-      - name: Upgrade pip tooling
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install Buildozer
         run: |
+          python -m venv .venv
+          . .venv/bin/activate
           python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "buildozer==1.5.0"
 
-      - name: Install Buildozer and python-for-android
-        run: |
-          python -m pip install "buildozer==1.5.0" "python-for-android==2024.01.21"
-
-      - name: Clean stale build dirs
-        run: |
-          rm -rf .buildozer
-          rm -rf deployment/.buildozer
-
-      - name: Build Android app
+      - name: Build Android APK
         working-directory: deployment
         run: |
-          buildozer android debug
+          . ../.venv/bin/activate
+          yes | buildozer android debug
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: deployment/bin/*.apk

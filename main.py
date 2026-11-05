@@ -26,6 +26,9 @@ from io import BytesIO
 
 from kivy.clock import Clock
 from kivy.core.image import Image as CoreImage
+
+from kivy.config import Config
+Config.set("input", "mtdev", "disabled")
 matplotlib.use('Agg')
 
 load_dotenv()

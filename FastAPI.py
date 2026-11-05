@@ -314,30 +314,24 @@ async def get_plot():
 #                    Plot Creation                  #
 #####################################################
 
-class CreatePlotOne:
-        @api_instance.get("/plot")
-        def get_plot():
-
-            #temp data
-            x = [1, 2, 3, 4, 5]
-            y = [2, 6, 10, 14, 18]
-
-            fig, ax =plt.subplots
-            ax.plot(x, y, marker="o", color="r")
-            ax.set_title("TrashTrack temp data chart")
-            ax.set_xlabel("Trash collect")
-            ax.set_ylabel("Distance Traveled")
-
-            # saveing the plot into in-memory bytes buffer
-            buf = io.BytesIO()
-            fig.savefig(buf, format="png", bbox_inches="tight")
-            buf.seek(0)
-
-            # Clean up  current figure
-            plt.close(fig)
-
-            # Stream the image response
-            return StreamingResponse(buf, media_type="image/png")
+@api_instance.get("/plot")
+def get_plot():
+    #temp data
+    x = [1, 2, 3, 4, 5]
+    y = [2, 6, 10, 14, 18]
+    fig, ax =plt.subplots
+    ax.plot(x, y, marker="o", color="r")
+    ax.set_title("TrashTrack temp data chart")
+    ax.set_xlabel("Trash collect")
+    ax.set_ylabel("Distance Traveled")
+    # saveing the plot into in-memory bytes buffer
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", bbox_inches="tight")
+    buf.seek(0)
+    # Clean up  current figure
+    plt.close(fig)
+    # Stream the image response
+    return StreamingResponse(buf, media_type="image/png")
 
 
 #####################################################

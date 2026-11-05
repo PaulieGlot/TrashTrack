@@ -223,6 +223,3 @@ __marimo__/
 .buildozer_global_cache
 .idea
 !deployment/buildozer.spec
-
-# Release files
-bin

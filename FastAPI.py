@@ -315,7 +315,7 @@ async def get_plot():
 #####################################################
 
 class CreatePlotOne:
-        @app.get("/plot")
+        @api_instance.get("/plot")
         def get_plot():
 
             #temp data

@@ -42,7 +42,7 @@ version = 0.1
 
 # (list) Application requirements
 # comma separated e.g. requirements = sqlite3,kivy
-requirements = python3, kivy, sdl2, pyjnius, openssl, requests, certifi, chardet, geocoder, urllib3, idna, filetype, six, jinja2, charset-normalizer==3.4.3, markupsafe==2.1.5
+requirements = python3, kivy, sdl2, pyjnius, openssl, requests, certifi, chardet, geocoder, urllib3, idna, filetype, six, jinja2
 # Sets custom source for any requirements with recipes
 # requirements.source.kivy = ../../kivy
 

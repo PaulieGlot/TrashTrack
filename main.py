@@ -21,10 +21,13 @@ from kivy.clock import Clock
 from kivy.core.image import Image as CoreImage
 
 from dotenv import load_dotenv
-import matplotlib.pyplot as plt
 import requests
 from threading import Thread
 from io import BytesIO
+
+import matplotlib.pyplot as plt
+
+from utils.geocoder_engine import GeocoderEngine
 
 load_dotenv()
 

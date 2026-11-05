@@ -314,7 +314,7 @@ async def get_plot():
 #                    Plot Creation                  #
 #####################################################
 
-class CreatePlotOne
+class CreatePlotOne:
         @app.get("/plot")
         def get_plot():
 

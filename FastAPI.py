@@ -244,18 +244,6 @@ async def retrieve_status():
         "status": "alive"
     }
 
-
-#####################################################
-#                    SERVER                         #
-#####################################################
-
-if __name__ == "__main__":
-    uvicorn.run(
-        api_instance,
-        host="127.0.0.1",
-        port=8000
-    )
-
 #####################################################
 #                    LOW LEVEL REPORTS              #
 #####################################################
@@ -350,3 +338,15 @@ class CreatePlotOne
 
             # Stream the image response
             return StreamingResponse(buf, media_type="image/png")
+
+
+#####################################################
+#                    SERVER                         #
+#####################################################
+
+if __name__ == "__main__":
+    uvicorn.run(
+        api_instance,
+        host="127.0.0.1",
+        port=8000
+    )

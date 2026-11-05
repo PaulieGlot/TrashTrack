@@ -51,6 +51,13 @@ async def read_root():
 
 @api_instance.post('/walks', status_code=status.HTTP_201_CREATED, response_model=WalkSchema)
 async def create_walk(walk: WalkSchema):
+    user = await users_collection.find_one({"_id": walk.walk_creator_id})
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+
     walk_data = walk.model_dump(by_alias=True)
 
     result = await walks_collection.insert_one(walk_data)
@@ -59,7 +66,7 @@ async def create_walk(walk: WalkSchema):
     print("Database:", walks_collection.database.name)
     print("Collections:", await db.list_collection_names())
 
-    user_result = await users_collection.update_one(
+    await users_collection.update_one(
         {"_id": walk.walk_creator_id},
         {
             "$push": {
@@ -67,13 +74,6 @@ async def create_walk(walk: WalkSchema):
             }
         }
     )
-
-    if user_result.matched_count == 0:
-        await walks_collection.delete_one({"_id": result.inserted_id})
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
-        )
 
     geojson_features = []
     weight_per_point_oz = (
@@ -158,7 +158,7 @@ async def create_user(user: UserSchema):
 
     user_data = user.model_dump(by_alias=True)
 
-    result = await users_collection.insert_one(user_data)
+    await users_collection.insert_one(user_data)
 
     return user
 

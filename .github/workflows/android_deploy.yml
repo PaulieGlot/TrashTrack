@@ -36,7 +36,9 @@ jobs:
 
       - name: Build Android package
         working-directory: deployment
-        run: ../.venv/bin/buildozer android debug
+        run: |
+          export PATH="$GITHUB_WORKSPACE/.venv/bin:$PATH"
+          buildozer android debug
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

@@ -28,11 +28,11 @@ from io import BytesIO
 load_dotenv()
 
 MONGO_URI = os.getenv("MONGO_URI")
-
 if not MONGO_URI:
-    raise ValueError("MONGO_URI is missing from .env")
-
-# from FastAPI import api
+    if "pytest" in sys.modules:
+        MONGO_URI = "mongodb://localhost:27017/test_db"
+    else:
+        raise ValueError("MONGO_URI is missing from .env")
 
 Builder.load_file("high_level_rpt.kv")
 Builder.load_file("low_level_rpt.kv")

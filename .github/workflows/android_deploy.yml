@@ -36,6 +36,7 @@ jobs:
           python -m pip install buildozer
 
       - name: Build Android APK
+        working-directory: deployment
         run: |
           . .venv/bin/activate
           buildozer android debug

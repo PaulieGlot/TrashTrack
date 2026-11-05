@@ -30,17 +30,20 @@ jobs:
           python-version: "3.10"
 
       - name: Install Buildozer
+        env:
+          PIP_CONSTRAINT: deployment/android-pip-constraints.txt
         run: |
           python -m venv .venv
           . .venv/bin/activate
           python -m pip install --upgrade pip setuptools wheel
-          python -m pip install "buildozer==1.5.0"
+          python -m pip install "Cython==0.29.37" "buildozer==1.5.0"
 
       - name: Build Android APK
         working-directory: deployment
         run: |
           . ../.venv/bin/activate
-          yes | buildozer android debug
+          buildozer android debug
+          test -n "$(find bin -maxdepth 1 -type f -name '*.apk' -print -quit)"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

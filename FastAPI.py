@@ -116,13 +116,20 @@ DELETED_USER_ID = UUID("00000000-0000-0000-0000-000000000000")
 
 @api_instance.post('/users', status_code=status.HTTP_201_CREATED, response_model=UserSchema)
 async def create_user(user: UserSchema):
+
+    existing_user = await users_collection.find_one(
+        {"user_name": user.user_name}
+    )
+
+    if existing_user is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Username already exists"
+        )
+
     user_data = user.model_dump(by_alias=True)
 
     result = await users_collection.insert_one(user_data)
-
-    print("Inserted ID:", result.inserted_id)
-    print("Database:", users_collection.database.name)
-    print("Collections:", await db.list_collection_names())
 
     return user
 

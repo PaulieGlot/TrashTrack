@@ -144,7 +144,7 @@ async def retrieve_user(user_id: UUID):
 async def update_user(user_id: UUID, user_name: str):
     result = await users_collection.update_one(
         {"_id": user_id},
-        {"$set": {"user_name": user_name}}  # Assumes schema property is user_name
+        {"$set": {"user_name": user_name}} 
     )
 
     if result.matched_count == 0:

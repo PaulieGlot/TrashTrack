@@ -10,3 +10,4 @@ uvicorn
 motor
 pytest
 geojson
+matplotlib

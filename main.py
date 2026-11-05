@@ -11,6 +11,30 @@ from kivymd.uix.button import MDIconButton
 from utils.geocoder_engine import GeocoderEngine
 import threading
 import uvicorn
+
+# David's imports for graph creation
+
+import io
+import os
+from dotenv import load_dotenv
+import matplotlib
+import matplotlib.pyplot as plt
+import matplotlib
+import requests
+import threading
+from io import BytesIO
+
+from kivy.clock import Clock
+from kivy.core.image import Image as CoreImage
+matplotlib.use('Agg')
+
+load_dotenv()
+
+MONGO_URI = os.getenv("MONGO_URI")
+
+if not MONGO_URI:
+    raise ValueError("MONGO_URI is missing from .env")
+
 # from FastAPI import api
 
 Builder.load_file("high_level_rpt.kv")
@@ -34,8 +58,65 @@ class ExitPopup(Popup):
 class HighLevelReportScreen(Screen):
     pass
 
+
 class LowLevelReportScreen(Screen):
-    pass
+
+    API_URL = "http://127.0.0.1:8000"
+
+    def on_enter(self):
+        # Load graph when opening Low Level Reports
+        self.load_plot()
+
+    def load_plot(self):
+
+        # Run the API request in a background thread
+        threading.Thread(
+            target=self.fetch_plot,
+            daemon=True
+        ).start()
+
+    def fetch_plot(self):
+
+        try:
+            response = requests.get(
+                f"{self.API_URL}/plot",
+                timeout=15
+            )
+
+            response.raise_for_status()
+
+            image_data = response.content
+
+            # Display image on Kivy's main thread
+            Clock.schedule_once(
+                lambda dt: self.display_plot(image_data)
+            )
+
+        except requests.RequestException as error:
+
+            Clock.schedule_once(
+                lambda dt: self.show_plot_error(str(error))
+            )
+
+    def display_plot(self, image_data):
+
+        image = CoreImage(
+            BytesIO(image_data),
+            ext="png"
+        )
+
+        self.ids.graph_image.texture = image.texture
+
+        self.ids.graph_status.text = "Report loaded successfully!"
+
+    def show_plot_error(self, error):
+
+        self.ids.graph_status.text = (
+            "Unable to load graph. Check FastAPI connection."
+        )
+
+        print("Graph error:", error)
+
 
 class UserScreen(Screen):
     def check_login(self):

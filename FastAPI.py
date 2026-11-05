@@ -86,6 +86,7 @@ async def create_walk(walk: WalkSchema):
                 coordinates=coords
             ),
             properties=GeojsonPropertiesSchema(
+                walk_id=walk.walk_id,
                 weight_oz=weight_per_point_oz
             )
         )
@@ -104,7 +105,35 @@ async def create_walk(walk: WalkSchema):
 
 @api_instance.delete('/walks/{walk_id}', status_code=status.HTTP_204_NO_CONTENT)
 async def delete_walk(walk_id: UUID):
-    ...
+
+    walk = await walks_collection.find_one(
+        {"_id": walk_id}
+    )
+
+    if walk is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Walk not found"
+        )
+
+    await walks_collection.delete_one(
+        {"_id": walk_id}
+    )
+
+    await users_collection.update_one(
+        {"_id": walk["walk_creator_id"]},
+        {
+            "$pull": {
+                "user_walks": walk_id
+            }
+        }
+    )
+
+    await geojson_collection.delete_many(
+        {"properties.walk_id": walk_id}
+    )
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 #####################################################

@@ -42,7 +42,9 @@ api_instance = FastAPI(lifespan=lifespan)
 
 @api_instance.get('/')
 async def read_root():
-    return {"message": "Hello, FastAPI!"}
+    return {
+        "message": "Hello, FastAPI!"
+    }
 
 
 #####################################################
@@ -104,7 +106,6 @@ async def create_walk(walk: WalkSchema):
         await geojson_collection.insert_many(geojson_features)
 
     return {
-        "code": 201,
         "response": "Created",
         "walk": walk.model_dump(mode="json")
     }
@@ -134,7 +135,6 @@ async def create_user(user: UserSchema):
     print("Collections:", await db.list_collection_names())
 
     return {
-        "code": "201",
         "response": "Created",
         "user": user.model_dump(mode="json")
     }
@@ -154,7 +154,6 @@ async def retrieve_user(user_id: UUID):
         )
 
     return {
-        "code": 200,
         "response": "Retrieved",
         "user": UserSchema.model_validate(user).model_dump(mode="json")
     }
@@ -188,7 +187,6 @@ async def delete_user(user_id: UUID):
     )
 
     return {
-        "code": 200,
         "response": "Deleted, walks assigned to null user"
     }
 

@@ -19,10 +19,3 @@ jobs:
         with:
           name: package
           path: deployment/bin/*.apk
-
-      - name: Create Release and Upload APK
-        uses: softprops/action-gh-release@v2
-        with:
-          files: deployment/bin/*.apk
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

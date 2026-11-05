@@ -38,7 +38,7 @@ jobs:
       - name: Build Android APK
         working-directory: deployment
         run: |
-          . .venv/bin/activate
+          . ../.venv/bin/activate
           buildozer android debug
 
       - name: Upload artifact

@@ -21,7 +21,7 @@ class UserSchema(BaseModel):
     @field_validator("user_name")
     @classmethod
     def validate_username(cls, value: str):
-        value = value.strip().lower
+        value = value.strip().lower()
 
         if not value:
             raise ValueError("Username cannot be empty")
@@ -49,12 +49,12 @@ class GeojsonGeometrySchema(BaseModel):
 
 
 class GeojsonPropertiesSchema(BaseModel):
-
+    walk_id: UUID
     weight_oz: float
 
 
 class GeojsonFeatureSchema(BaseModel):
-
+    
     model_config = ConfigDict(populate_by_name=True)
 
     feature_id: UUID = Field(

@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 from uuid import UUID, uuid4
 
 
@@ -11,9 +11,22 @@ class UserSchema(BaseModel):
         alias="_id"
     )
 
-    user_name: str
+    user_name: str = Field(
+        min_length=1,
+        max_length=30
+    )
+
     user_walks: list[UUID] = Field(default_factory=list)
 
+    @field_validator("user_name")
+    @classmethod
+    def validate_username(cls, value: str):
+        value = value.strip().lower()
+
+        if not value:
+            raise ValueError("Username cannot be empty")
+
+        return value
 
 class WalkSchema(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
@@ -36,12 +49,12 @@ class GeojsonGeometrySchema(BaseModel):
 
 
 class GeojsonPropertiesSchema(BaseModel):
-
+    walk_id: UUID
     weight_oz: float
 
 
 class GeojsonFeatureSchema(BaseModel):
-
+    
     model_config = ConfigDict(populate_by_name=True)
 
     feature_id: UUID = Field(

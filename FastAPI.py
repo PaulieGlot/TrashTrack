@@ -61,6 +61,13 @@ async def read_root():
 
 @api_instance.post('/walks', status_code=status.HTTP_201_CREATED, response_model=WalkSchema)
 async def create_walk(walk: WalkSchema):
+    user = await users_collection.find_one({"_id": walk.walk_creator_id})
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+
     walk_data = walk.model_dump(by_alias=True)
 
     result = await walks_collection.insert_one(walk_data)
@@ -69,7 +76,7 @@ async def create_walk(walk: WalkSchema):
     print("Database:", walks_collection.database.name)
     print("Collections:", await db.list_collection_names())
 
-    user_result = await users_collection.update_one(
+    await users_collection.update_one(
         {"_id": walk.walk_creator_id},
         {
             "$push": {
@@ -77,13 +84,6 @@ async def create_walk(walk: WalkSchema):
             }
         }
     )
-
-    if user_result.matched_count == 0:
-        await walks_collection.delete_one({"_id": result.inserted_id})
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
-        )
 
     geojson_features = []
     weight_per_point_oz = (
@@ -96,6 +96,7 @@ async def create_walk(walk: WalkSchema):
                 coordinates=coords
             ),
             properties=GeojsonPropertiesSchema(
+                walk_id=walk.walk_id,
                 weight_oz=weight_per_point_oz
             )
         )
@@ -114,7 +115,35 @@ async def create_walk(walk: WalkSchema):
 
 @api_instance.delete('/walks/{walk_id}', status_code=status.HTTP_204_NO_CONTENT)
 async def delete_walk(walk_id: UUID):
-    ...
+
+    walk = await walks_collection.find_one(
+        {"_id": walk_id}
+    )
+
+    if walk is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Walk not found"
+        )
+
+    await walks_collection.delete_one(
+        {"_id": walk_id}
+    )
+
+    await users_collection.update_one(
+        {"_id": walk["walk_creator_id"]},
+        {
+            "$pull": {
+                "user_walks": walk_id
+            }
+        }
+    )
+
+    await geojson_collection.delete_many(
+        {"properties.walk_id": walk_id}
+    )
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 #####################################################
@@ -126,13 +155,20 @@ DELETED_USER_ID = UUID("00000000-0000-0000-0000-000000000000")
 
 @api_instance.post('/users', status_code=status.HTTP_201_CREATED, response_model=UserSchema)
 async def create_user(user: UserSchema):
+
+    existing_user = await users_collection.find_one(
+        {"user_name": user.user_name}
+    )
+
+    if existing_user is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Username already exists"
+        )
+
     user_data = user.model_dump(by_alias=True)
 
-    result = await users_collection.insert_one(user_data)
-
-    print("Inserted ID:", result.inserted_id)
-    print("Database:", users_collection.database.name)
-    print("Collections:", await db.list_collection_names())
+    await users_collection.insert_one(user_data)
 
     return user
 
@@ -154,7 +190,7 @@ async def retrieve_user(user_id: UUID):
 async def update_user(user_id: UUID, user_name: str):
     result = await users_collection.update_one(
         {"_id": user_id},
-        {"$set": {"user_name": user_name}}  # Assumes schema property is user_name
+        {"$set": {"user_name": user_name}} 
     )
 
     if result.matched_count == 0:

@@ -33,15 +33,17 @@ async def connect_to_database():
 
         if "users" not in existing_collections:
             await db.create_collection("users")
-
         if "walks" not in existing_collections:
             await db.create_collection("walks")
-        
         if "geojson" not in existing_collections:
             await db.create_collection("geojson")
         print("Collections verified!")
 
-
+        await users_collection.create_index(
+            [("user_name", 1)],
+            unique=True
+        )
+        print("Unique username index verified!")
 
     except Exception as e:
         raise ConnectionError(

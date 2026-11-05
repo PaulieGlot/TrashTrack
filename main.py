@@ -1,12 +1,10 @@
 
 from kivy import app
-from kivymd.app import MDApp
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
 from kivy.uix.screenmanager import Screen, ScreenManager
 from kivy.lang import Builder
 from kivy.uix.label import Label
-from kivymd.uix.button import MDIconButton
 
 from utils.geocoder_engine import GeocoderEngine
 import threading
@@ -49,7 +47,7 @@ class UserScreen(Screen):
             self.ids.login_message.text = "Incorrect username or password."
 
 
-class TrashTrackApp(MDApp):
+class TrashTrackApp(App):
     """the root application class."""
     def build(self):
         self.sm = ScreenManager()

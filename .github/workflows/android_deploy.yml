@@ -31,13 +31,13 @@ jobs:
       - name: Install Buildozer
         run: |
           python -m venv .venv
-          .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install buildozer "Cython==0.29.33"
+          . .venv/bin/activate
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install buildozer
 
-      - name: Build Android package
-        working-directory: deployment
+      - name: Build Android APK
         run: |
-          export PATH="$GITHUB_WORKSPACE/.venv/bin:$PATH"
+          . .venv/bin/activate
           buildozer android debug
 
       - name: Upload artifact

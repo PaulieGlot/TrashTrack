@@ -11,39 +11,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            autoconf cmake libffi-dev libncurses5-dev libncursesw5-dev \
-            libssl-dev libtinfo5 libtool pkg-config unzip zip zlib1g-dev
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
-
-      - name: Install Buildozer
-        env:
-          PIP_CONSTRAINT: deployment/android-pip-constraints.txt
-        run: |
-          python -m venv .venv
-          . .venv/bin/activate
-          python -m pip install --upgrade pip setuptools wheel
-          python -m pip install "Cython==0.29.37" "buildozer==1.5.0"
-
       - name: Build Android APK
-        working-directory: deployment
-        run: |
-          . ../.venv/bin/activate
-          buildozer android debug
-          test -n "$(find bin -maxdepth 1 -type f -name '*.apk' -print -quit)"
+        run: bash deployment/newdeploy.sh
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

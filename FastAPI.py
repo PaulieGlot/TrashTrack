@@ -1,6 +1,5 @@
-
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, status, Response
 from db.schema import (
     UserSchema,
     WalkSchema,
@@ -17,7 +16,18 @@ from db.config import (
     close_database_connection
 )
 from uuid import UUID
+from bson import ObjectId
 import uvicorn
+
+# David's imports for graph creation
+import io
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+
+from fastapi.responses import StreamingResponse
 
 
 #####################################################
@@ -27,9 +37,7 @@ import uvicorn
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await connect_to_database()
-
     yield
-
     await close_database_connection()
 
 
@@ -37,20 +45,29 @@ api_instance = FastAPI(lifespan=lifespan)
 
 
 #####################################################
-#                       TEST                        #
+#                       ROOT                        #
 #####################################################
 
-@api_instance.get('/')
+@api_instance.get('/', status_code=status.HTTP_200_OK)
 async def read_root():
-    return {"message": "Hello, FastAPI!"}
+    return {
+        "message": "Hello, FastAPI!"
+    }
 
 
 #####################################################
 #                      WALKS                        #
 #####################################################
 
-@api_instance.post('/walks')
+@api_instance.post('/walks', status_code=status.HTTP_201_CREATED, response_model=WalkSchema)
 async def create_walk(walk: WalkSchema):
+    user = await users_collection.find_one({"_id": walk.walk_creator_id})
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+
     walk_data = walk.model_dump(by_alias=True)
 
     result = await walks_collection.insert_one(walk_data)
@@ -59,7 +76,7 @@ async def create_walk(walk: WalkSchema):
     print("Database:", walks_collection.database.name)
     print("Collections:", await db.list_collection_names())
 
-    user_result = await users_collection.update_one(
+    await users_collection.update_one(
         {"_id": walk.walk_creator_id},
         {
             "$push": {
@@ -68,31 +85,21 @@ async def create_walk(walk: WalkSchema):
         }
     )
 
-    if user_result.matched_count == 0:
-        await walks_collection.delete_one({"_id": result.inserted_id})
-
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
-        )
-
     geojson_features = []
-
     weight_per_point_oz = (
-        walk.walk_weight_oz / len(walk.walk_coords)
+        walk.walk_weight_oz / len(walk.walk_coords) if walk.walk_coords else 0
     )
 
     for coords in walk.walk_coords:
-
         feature = GeojsonFeatureSchema(
             geometry=GeojsonGeometrySchema(
                 coordinates=coords
             ),
             properties=GeojsonPropertiesSchema(
+                walk_id=walk.walk_id,
                 weight_oz=weight_per_point_oz
             )
         )
-
         geojson_features.append(
             feature.model_dump(
                 by_alias=True,
@@ -103,17 +110,40 @@ async def create_walk(walk: WalkSchema):
     if geojson_features:
         await geojson_collection.insert_many(geojson_features)
 
-    return {
-        "code": 201,
-        "response": "Created",
-        "walk": walk.model_dump(mode="json")
-    }
+    return walk
 
 
-
-@api_instance.delete('/walks/{walk_id}')
+@api_instance.delete('/walks/{walk_id}', status_code=status.HTTP_204_NO_CONTENT)
 async def delete_walk(walk_id: UUID):
-    ...
+
+    walk = await walks_collection.find_one(
+        {"_id": walk_id}
+    )
+
+    if walk is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Walk not found"
+        )
+
+    await walks_collection.delete_one(
+        {"_id": walk_id}
+    )
+
+    await users_collection.update_one(
+        {"_id": walk["walk_creator_id"]},
+        {
+            "$pull": {
+                "user_walks": walk_id
+            }
+        }
+    )
+
+    await geojson_collection.delete_many(
+        {"properties.walk_id": walk_id}
+    )
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 #####################################################
@@ -123,85 +153,80 @@ async def delete_walk(walk_id: UUID):
 DELETED_USER_ID = UUID("00000000-0000-0000-0000-000000000000")
 
 
-@api_instance.post('/users')
+@api_instance.post('/users', status_code=status.HTTP_201_CREATED, response_model=UserSchema)
 async def create_user(user: UserSchema):
+
+    existing_user = await users_collection.find_one(
+        {"user_name": user.user_name}
+    )
+
+    if existing_user is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Username already exists"
+        )
+
     user_data = user.model_dump(by_alias=True)
 
-    result = await users_collection.insert_one(user_data)
+    await users_collection.insert_one(user_data)
 
-    print("Inserted ID:", result.inserted_id)
-    print("Database:", users_collection.database.name)
-    print("Collections:", await db.list_collection_names())
-
-    return {
-        "code": "201",
-        "response": "Created",
-        "user": user.model_dump(mode="json")
-    }
+    return user
 
 
-@api_instance.get('/users/{user_id}')
+@api_instance.get('/users/{user_id}', status_code=status.HTTP_200_OK, response_model=UserSchema)
 async def retrieve_user(user_id: UUID):
-
-    user = await users_collection.find_one({
-        "_id": user_id
-    })
+    user = await users_collection.find_one({"_id": user_id})
 
     if user is None:
         raise HTTPException(
-            status_code=404,
+            status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found"
         )
 
-    return {
-        "code": 200,
-        "response": "Retrieved",
-        "user": UserSchema.model_validate(user).model_dump(mode="json")
-    }
+    return UserSchema.model_validate(user)
 
 
-@api_instance.put('/users/{user_id}')
+@api_instance.put('/users/{user_id}', status_code=status.HTTP_200_OK)
 async def update_user(user_id: UUID, user_name: str):
-    ...
+    result = await users_collection.update_one(
+        {"_id": user_id},
+        {"$set": {"user_name": user_name}} 
+    )
+
+    if result.matched_count == 0:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+
+    return {"message": "User updated successfully"}
 
 
-@api_instance.delete('/users/{user_id}')
+@api_instance.delete('/users/{user_id}', status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(user_id: UUID):
-
-    result = await users_collection.delete_one({
-        "_id": user_id
-    })
+    result = await users_collection.delete_one({"_id": user_id})
 
     if result.deleted_count == 0:
         raise HTTPException(
-            status_code=404,
+            status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found"
         )
 
     await walks_collection.update_many(
-        # where
         {"walk_creator_id": user_id},
-
-        {"$set": {
-            "walk_creator_id": DELETED_USER_ID
-        }}
+        {"$set": {"walk_creator_id": DELETED_USER_ID}}
     )
 
-    return {
-        "code": 200,
-        "response": "Deleted, walks assigned to null user"
-    }
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 #####################################################
 #                   REPORTS                         #
 #####################################################
 
-@api_instance.get('/geojson')
+@api_instance.get('/geojson', status_code=status.HTTP_200_OK)
 async def retrieve_geojson():
-
     cursor = geojson_collection.find({})
-
     features = await cursor.to_list(length=None)
 
     for feature in features:
@@ -213,11 +238,100 @@ async def retrieve_geojson():
     }
 
 
-@api_instance.get('/health')
+@api_instance.get('/health', status_code=status.HTTP_200_OK)
 async def retrieve_status():
     return {
         "status": "alive"
     }
+
+#####################################################
+#                    LOW LEVEL REPORTS              #
+#####################################################
+
+@api_instance.get("/plot")
+async def get_plot():
+
+    # Retrieve walks from MongoDB
+    walks = await walks_collection.find(
+        {},
+        {"walk_weight_oz": 1, "_id": 0}
+    ).to_list(length=1000)
+
+    # Extract trash weight from each walk
+    x = []
+    y = []
+
+    for index, walk in enumerate(walks, start=1):
+
+        weight = walk.get("walk_weight_oz")
+
+        if weight is not None:
+            x.append(index)
+            y.append(float(weight))
+
+    # Create graph
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    if y:
+        ax.plot(x, y, marker="o", color="green")
+
+        ax.set_title("TrashTrack Trash Collection Report")
+        ax.set_xlabel("Walk Number")
+        ax.set_ylabel("Trash Collected (oz)")
+
+        ax.grid(True)
+
+    else:
+        ax.text(
+            0.5,
+            0.5,
+            "No walking records available",
+            ha="center",
+            va="center"
+        )
+
+        ax.set_axis_off()
+
+    # Save graph into memory
+    buffer = io.BytesIO()
+
+    fig.savefig(
+        buffer,
+        format="png",
+        bbox_inches="tight"
+    )
+
+    buffer.seek(0)
+
+    plt.close(fig)
+
+    return StreamingResponse(
+        buffer,
+        media_type="image/png"
+    )
+
+#####################################################
+#                    Plot Creation                  #
+#####################################################
+
+@api_instance.get("/plot")
+def get_plot():
+    #temp data
+    x = [1, 2, 3, 4, 5]
+    y = [2, 6, 10, 14, 18]
+    fig, ax =plt.subplots
+    ax.plot(x, y, marker="o", color="r")
+    ax.set_title("TrashTrack temp data chart")
+    ax.set_xlabel("Trash collect")
+    ax.set_ylabel("Distance Traveled")
+    # saveing the plot into in-memory bytes buffer
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", bbox_inches="tight")
+    buf.seek(0)
+    # Clean up  current figure
+    plt.close(fig)
+    # Stream the image response
+    return StreamingResponse(buf, media_type="image/png")
 
 
 #####################################################

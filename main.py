@@ -1,3 +1,13 @@
+import os
+import sys
+
+os.environ.setdefault("KIVY_NO_ARGS", "1")
+os.environ.setdefault("KIVY_WINDOW", "sdl2")
+
+from kivy.config import Config
+Config.set("input", "mtdev", "disable")
+Config.set("input", "hidinput", "disable")
+Config.set("input", "mouse", "mouse,disable_on_activity")
 
 from kivy import app
 from kivy.uix.gridlayout import GridLayout
@@ -5,11 +15,26 @@ from kivy.uix.popup import Popup
 from kivy.uix.screenmanager import Screen, ScreenManager
 from kivy.lang import Builder
 from kivy.uix.label import Label
+from kivy.clock import Clock
+from kivy.core.image import Image as CoreImage
+
+from dotenv import load_dotenv
+import requests
+from threading import Thread
+from io import BytesIO
+
+import matplotlib.pyplot as plt
 
 from utils.geocoder_engine import GeocoderEngine
-import threading
-import uvicorn
-# from FastAPI import api
+
+load_dotenv()
+
+MONGO_URI = os.getenv("MONGO_URI")
+if not MONGO_URI:
+    if "pytest" in sys.modules:
+        MONGO_URI = "mongodb://localhost:27017/test_db"
+    else:
+        raise ValueError("MONGO_URI is missing from .env")
 
 Builder.load_file("high_level_rpt.kv")
 Builder.load_file("low_level_rpt.kv")
@@ -32,8 +57,68 @@ class ExitPopup(Popup):
 class HighLevelReportScreen(Screen):
     pass
 
+
 class LowLevelReportScreen(Screen):
-    pass
+
+    API_URL = "http://127.0.0.1:8000"
+
+    def on_enter(self):
+        # Load graph when opening Low Level Reports
+        self.load_plot()
+
+    def load_plot(self):
+
+        # Run the API request in a background thread
+        Thread(
+            target=self.fetch_plot,
+            daemon=True
+        ).start()
+
+    def fetch_plot(self):
+
+        try:
+            response = requests.get(
+                f"{self.API_URL}/plot",
+            timeout=15
+            )
+
+            response.raise_for_status()
+
+            image_data = response.content
+
+        # Send image to Kivy's main thread
+            Clock.schedule_once(
+                lambda dt: self.display_plot(image_data)
+            )
+
+        except requests.RequestException as error:
+
+        # Save error message before scheduling callback
+            error_message = str(os.error)
+
+            Clock.schedule_once(
+                lambda dt: self.show_plot_error(error_message)
+            )
+
+    def display_plot(self, image_data):
+
+        image = CoreImage(
+            BytesIO(image_data),
+            ext="png"
+        )
+
+        self.ids.graph_image.texture = image.texture
+
+        self.ids.graph_status.text = "Report loaded successfully!"
+
+    def show_plot_error(self, error):
+
+        self.ids.graph_status.text = (
+            "Unable to load graph. Check FastAPI connection."
+        )
+
+        print("Graph error:", error)
+
 
 class UserScreen(Screen):
     def check_login(self):

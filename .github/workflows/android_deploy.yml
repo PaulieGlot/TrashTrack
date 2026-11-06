@@ -1,0 +1,67 @@
+name: Build
+
+on: [push, pull_request]
+
+jobs:
+  build-android:
+    name: Build for Android
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Android APK
+        run: |
+          # Needed if the app is being tested on an x86_64 emulator
+          sed -i 's/^android.archs = .*/android.archs = arm64-v8a, armeabi-v7a, x86_64/' deployment/buildozer.spec
+          bash deployment/newdeploy.sh
+
+      - name: Smoke-test APK and print logcat
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -Eeuo pipefail
+
+            dump_logcat() {
+              status=$?
+              trap - EXIT
+              echo "===== Android logcat (threadtime) ====="
+              adb logcat -d -v threadtime || true
+              exit "$status"
+            }
+            trap dump_logcat EXIT
+
+            apk="$(find deployment/bin -maxdepth 1 -type f -name '*.apk' -print -quit)"
+            if [ -z "$apk" ]; then
+              echo "No APK found in deployment/bin"
+              exit 1
+            fi
+
+            adb logcat -c
+            adb install "$apk"
+
+            # Package/domain from buildozer.spec is org.test.trashtrack
+            # Default Kivy launcher activity is org.kivy.android.PythonActivity
+            adb shell am start -W -n org.test.trashtrack/org.kivy.android.PythonActivity
+
+            echo "Waiting 30 seconds to confirm the app remains running..."
+            sleep 30
+
+            if ! adb shell pidof org.test.trashtrack; then
+              echo "TrashTrack exited or failed to stay alive during the smoke test."
+              exit 1
+            fi
+
+            echo "TrashTrack is still running after 30 seconds."
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: deployment/bin/*.apk

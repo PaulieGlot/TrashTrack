@@ -38,7 +38,7 @@ class WalkSchema(BaseModel):
 
     walk_creator_id: UUID
     walk_coords: list[tuple[float, float]] = Field(min_length=1)
-    walk_weight_oz: float
+    walk_weight_oz: float = Field(ge=0)
 
 
 class GeojsonGeometrySchema(BaseModel):

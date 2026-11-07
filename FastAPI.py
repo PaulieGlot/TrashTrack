@@ -248,12 +248,12 @@ async def retrieve_status():
 #                    LOW LEVEL REPORTS              #
 #####################################################
 
-@api_instance.get("/plot")
-async def get_plot():
+@api_instance.get("/plot/{user_id}", status_code=status.HTTP_200_OK)
+async def get_plot(user_id: UUID):
 
     # Retrieve walks from MongoDB
     walks = await walks_collection.find(
-        {},
+        {"walk_creator_id": user_id},
         {"walk_weight_oz": 1, "_id": 0}
     ).to_list(length=1000)
 

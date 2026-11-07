@@ -65,11 +65,10 @@ class LowLevelReportScreen(Screen):
     API_URL = "http://127.0.0.1:8000"
 
     def on_enter(self):
-        # Load graph when opening Low Level Reports
+        self.load_username()
         self.load_plot()
 
     def load_plot(self):
-
         # Run the API request in a background thread
         Thread(
             target=self.fetch_plot,
@@ -77,7 +76,6 @@ class LowLevelReportScreen(Screen):
         ).start()
 
     def fetch_plot(self):
-
         try:
             response = requests.get(
                 f"{self.API_URL}/plot/{TESTING_USER_ID_BOB}",
@@ -85,7 +83,6 @@ class LowLevelReportScreen(Screen):
             )
 
             response.raise_for_status()
-
             image_data = response.content
 
         # Send image to Kivy's main thread
@@ -94,8 +91,7 @@ class LowLevelReportScreen(Screen):
             )
 
         except requests.RequestException as error:
-
-        # Save error message before scheduling callback
+            # Save error message before scheduling callback
             error_message = str(os.error)
 
             Clock.schedule_once(
@@ -103,31 +99,20 @@ class LowLevelReportScreen(Screen):
             )
 
     def display_plot(self, image_data):
-
         image = CoreImage(
             BytesIO(image_data),
             ext="png"
         )
-
         self.ids.graph_image.texture = image.texture
-
         self.ids.graph_status.text = "Report loaded successfully!"
 
     def show_plot_error(self, error):
-
         self.ids.graph_status.text = (
             "Unable to load graph. Check FastAPI connection."
         )
-
         print("Graph error:", error)
 
-    def on_enter(self):
-        self.load_username()
-        self.load_plot()
-
-
     def load_username(self):
-
         Thread(
             target=self.fetch_username,
             daemon=True

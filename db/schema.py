@@ -1,6 +1,7 @@
 
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from uuid import UUID, uuid4
+from typing import Literal
 
 
 class UserSchema(BaseModel):
@@ -43,7 +44,7 @@ class WalkSchema(BaseModel):
     @field_validator("walk_coords")
     @classmethod
     def validate_coordinates(cls, coordinates):
-        for latitude, longitude in coordinates:
+        for longitude, latitude in coordinates:
             if not -90 <= latitude <= 90:
                 raise ValueError("Invalid latitude")
 
@@ -55,7 +56,7 @@ class WalkSchema(BaseModel):
 
 class GeojsonGeometrySchema(BaseModel):
 
-    type: str = "Point"
+    type: Literal["Point"] = "Point"
 
     coordinates: tuple[float, float]
 
@@ -74,7 +75,7 @@ class GeojsonFeatureSchema(BaseModel):
         alias="_id"
     )
 
-    type: str = "Feature"
+    type: Literal["Feature"] = "Feature"
 
     geometry: GeojsonGeometrySchema
 

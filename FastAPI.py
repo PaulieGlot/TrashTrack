@@ -185,6 +185,24 @@ async def retrieve_user(user_id: UUID):
 
     return UserSchema.model_validate(user)
 
+@api_instance.get("/names/{user_id}")
+async def retrieve_user_name(user_id: UUID):
+
+    user = await users_collection.find_one(
+        {"_id": user_id},
+        {"user_name": 1, "_id": 0}
+    )
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+
+    return {
+        "user_name": user["user_name"]
+    }
+
 
 @api_instance.put('/users/{user_id}', status_code=status.HTTP_200_OK)
 async def update_user(user_id: UUID, user_name: str):

@@ -92,7 +92,7 @@ class LowLevelReportScreen(Screen):
 
         except requests.RequestException as error:
             # Save error message before scheduling callback
-            error_message = str(os.error)
+            error_message = str(error)
 
             Clock.schedule_once(
                 lambda dt: self.show_plot_error(error_message)

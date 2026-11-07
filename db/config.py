@@ -45,6 +45,11 @@ async def connect_to_database():
         )
         print("Unique username index verified!")
 
+        await geojson_collection.create_index(
+            [("geometry", "2dsphere")]
+        )
+        print("Geospatial index verified!")
+
     except Exception as e:
         raise ConnectionError(
             f"MongoDB connection failed: {e}"

@@ -121,6 +121,47 @@ class LowLevelReportScreen(Screen):
 
         print("Graph error:", error)
 
+    def on_enter(self):
+        self.load_username()
+        self.load_plot()
+
+
+    def load_username(self):
+
+        Thread(
+            target=self.fetch_username,
+            daemon=True
+        ).start()
+
+
+    def fetch_username(self):
+        try:
+            response = requests.get(
+                f"{self.API_URL}/names/{TESTING_USER_ID_BOB}",
+                timeout=15
+            )
+
+            response.raise_for_status()
+            username = response.json()["user_name"]
+
+            Clock.schedule_once(
+                lambda dt: self.display_username(username)
+            )
+
+        except requests.RequestException as error:
+            error_message = str(error)
+
+            Clock.schedule_once(
+                lambda dt: self.show_username_error(error_message)
+            )
+
+    def display_username(self, username):
+        self.ids.title_label.text = f"{username}'s legacy"
+
+    def show_username_error(self, error):
+        self.ids.title_label.text = "User: Unavailable"
+        print("Username error:", error)
+
 
 class UserScreen(Screen):
     def check_login(self):

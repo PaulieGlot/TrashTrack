@@ -1,5 +1,6 @@
 import os
 import sys
+from pathlib import Path
 
 os.environ.setdefault("KIVY_NO_ARGS", "1")
 os.environ.setdefault("KIVY_WINDOW", "sdl2")
@@ -36,9 +37,17 @@ if not MONGO_URI:
     else:
         raise ValueError("MONGO_URI is missing from .env")
 
-Builder.load_file("high_level_rpt.kv")
-Builder.load_file("low_level_rpt.kv")
-Builder.load_file("user_login.kv")
+BASE_DIR = Path(__file__).resolve().parent
+KV_DIR = BASE_DIR / "kv"
+KV_FILES = [
+"trashtrack.kv",
+"popups.kv",
+"high_level_rpt.kv",
+"low_level_rpt.kv",
+"user_login.kv",
+]
+for file in KV_FILES:
+    Builder.load_file(str(KV_DIR / file))
 
 
 TESTING_USER_ID_BOB = UUID("a60fa6b9-bce1-4800-a5dc-088a48e62511")

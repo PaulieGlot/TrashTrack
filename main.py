@@ -43,7 +43,7 @@ Builder.load_file("low_level_rpt.kv")
 Builder.load_file("user_login.kv")
 
 
-TESTING_USER_ID_BOB: UUID = "a60fa6b9-bce1-4800-a5dc-088a48e62511"
+TESTING_USER_ID_BOB = UUID("a60fa6b9-bce1-4800-a5dc-088a48e62511")
 
 
 class AppGrid(GridLayout):
@@ -153,6 +153,8 @@ class UserScreen(Screen):
         username = self.ids.username_input.text
         password = self.ids.password_input.text
 
+
+        # FIXME !!! this is not how passwords are done. fine for now but we need to implement proper passwords in the db schema.
         if username == "admin" and password == "trash123":
             self.ids.login_message.text = "Login successful!"
             self.manager.current = "main"

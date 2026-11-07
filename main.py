@@ -27,6 +27,7 @@ from io import BytesIO
 import matplotlib.pyplot as plt
 
 from utils.geocoder_engine import GeocoderEngine
+from uuid import UUID
 
 load_dotenv()
 
@@ -42,7 +43,7 @@ Builder.load_file("low_level_rpt.kv")
 Builder.load_file("user_login.kv")
 
 
-
+TESTING_USER_ID_BOB: UUID = "a60fa6b9-bce1-4800-a5dc-088a48e62511"
 
 
 class AppGrid(GridLayout):
@@ -79,7 +80,7 @@ class LowLevelReportScreen(Screen):
 
         try:
             response = requests.get(
-                f"{self.API_URL}/plot",
+                f"{self.API_URL}/plot/{TESTING_USER_ID_BOB}",
             timeout=15
             )
 

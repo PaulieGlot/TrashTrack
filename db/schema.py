@@ -40,6 +40,18 @@ class WalkSchema(BaseModel):
     walk_coords: list[tuple[float, float]] = Field(min_length=1)
     walk_weight_oz: float = Field(ge=0)
 
+    @field_validator("walk_coords")
+    @classmethod
+    def validate_coordinates(cls, coordinates):
+        for latitude, longitude in coordinates:
+            if not -90 <= latitude <= 90:
+                raise ValueError("Invalid latitude")
+
+            if not -180 <= longitude <= 180:
+                raise ValueError("Invalid longitude")
+
+        return coordinates
+
 
 class GeojsonGeometrySchema(BaseModel):
 

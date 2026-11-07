@@ -24,8 +24,6 @@ import requests
 from threading import Thread
 from io import BytesIO
 
-import matplotlib.pyplot as plt
-
 from utils.geocoder_engine import GeocoderEngine
 from uuid import UUID
 

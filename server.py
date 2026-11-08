@@ -279,6 +279,7 @@ async def get_plot(user_id: UUID):
     x = []
     y = []
 
+    # Loop through the walks and extract the weight for plotting
     for index, walk in enumerate(walks, start=1):
 
         weight = walk.get("walk_weight_oz")
@@ -287,7 +288,7 @@ async def get_plot(user_id: UUID):
             x.append(index)
             y.append(float(weight))
 
-    # Create graph
+    # Create graph with extracted data using Matplotlib
     fig, ax = plt.subplots(figsize=(8, 5))
 
     if y:
@@ -319,10 +320,13 @@ async def get_plot(user_id: UUID):
         bbox_inches="tight"
     )
 
+    # Reset the buffer postion to the start
     buffer.seek(0)
 
+    # Closing the figure to safe on memory
     plt.close(fig)
 
+    # Print the created PNG in the LowLevelReport
     return StreamingResponse(
         buffer,
         media_type="image/png"

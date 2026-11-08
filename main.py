@@ -83,6 +83,7 @@ class LowLevelReportScreen(Screen):
         ).start()
 
     def fetch_plot(self):
+        # Send a request to the FastAPI endpoint to get the plot image
         try:
             response = requests.get(
                 f"{self.API_URL}/plot/{TESTING_USER_ID_BOB}",
@@ -106,6 +107,7 @@ class LowLevelReportScreen(Screen):
             )
 
     def display_plot(self, image_data):
+        # Displaying the raw PNG inside of Kivy widget
         image = CoreImage(
             BytesIO(image_data),
             ext="png"
@@ -114,12 +116,14 @@ class LowLevelReportScreen(Screen):
         self.ids.graph_status.text = "Report loaded successfully!"
 
     def show_plot_error(self, error):
+        # Display an error message in the Kivy widget if you can't connect to the FastAPI server or if the request fails
         self.ids.graph_status.text = (
             "Unable to load graph. Check FastAPI connection."
         )
         print("Graph error:", error)
 
     def load_username(self):
+        # Run the API request in a background thread
         Thread(
             target=self.fetch_username,
             daemon=True
@@ -127,6 +131,7 @@ class LowLevelReportScreen(Screen):
 
 
     def fetch_username(self):
+        # Send a request to the FastAPI endpoint to get the username
         try:
             response = requests.get(
                 f"{self.API_URL}/names/{TESTING_USER_ID_BOB}",
@@ -148,9 +153,11 @@ class LowLevelReportScreen(Screen):
             )
 
     def display_username(self, username):
+        # Display the username in the widget
         self.ids.title_label.text = f"{username}'s legacy"
 
     def show_username_error(self, error):
+        # Display an error message if you can't connect to the FastAPI server
         self.ids.title_label.text = "User: Unavailable"
         print("Username error:", error)
 

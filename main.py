@@ -37,6 +37,9 @@ if not MONGO_URI:
     else:
         raise ValueError("MONGO_URI is missing from .env")
 
+
+API_URL = "http://127.0.0.1:8000"
+
 BASE_DIR = Path(__file__).resolve().parent
 KV_DIR = BASE_DIR / "kv"
 KV_FILES = [
@@ -69,7 +72,6 @@ class HighLevelReportScreen(Screen):
 
 class LowLevelReportScreen(Screen):
 
-    API_URL = "http://127.0.0.1:8000"
 
     def on_enter(self):
         self.load_username()
@@ -85,7 +87,7 @@ class LowLevelReportScreen(Screen):
     def fetch_plot(self):
         try:
             response = requests.get(
-                f"{self.API_URL}/plot/{TESTING_USER_ID_BOB}",
+                f"{API_URL}/plot/{TESTING_USER_ID_BOB}",
             timeout=15
             )
 
@@ -129,7 +131,7 @@ class LowLevelReportScreen(Screen):
     def fetch_username(self):
         try:
             response = requests.get(
-                f"{self.API_URL}/names/{TESTING_USER_ID_BOB}",
+                f"{API_URL}/names/{TESTING_USER_ID_BOB}",
                 timeout=15
             )
 

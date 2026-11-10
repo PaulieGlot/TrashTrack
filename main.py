@@ -1,3 +1,4 @@
+
 import os
 import sys
 from pathlib import Path
@@ -38,7 +39,7 @@ if not MONGO_URI:
         raise ValueError("MONGO_URI is missing from .env")
 
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 BASE_DIR = Path(__file__).resolve().parent
 KV_DIR = BASE_DIR / "kv"
@@ -70,12 +71,12 @@ class MainScreen(Screen):
     """The main application screen."""
     pass
 
+
 class HighLevelReportScreen(Screen):
     pass
 
 
 class LowLevelReportScreen(Screen):
-
 
     def on_enter(self):
         self.load_username()
@@ -93,13 +94,13 @@ class LowLevelReportScreen(Screen):
         try:
             response = requests.get(
                 f"{API_URL}/plot/{TESTING_USER_ID_BOB}",
-            timeout=15
+                timeout=15
             )
 
             response.raise_for_status()
             image_data = response.content
 
-        # Send image to Kivy's main thread
+            # Send image to Kivy's main thread
             Clock.schedule_once(
                 lambda dt: self.display_plot(image_data)
             )
@@ -135,7 +136,6 @@ class LowLevelReportScreen(Screen):
             daemon=True
         ).start()
 
-
     def fetch_username(self):
         # Send a request to the FastAPI endpoint to get the username
         try:
@@ -151,7 +151,7 @@ class LowLevelReportScreen(Screen):
                 lambda dt: self.display_username(username)
             )
 
-        except requests.RequestException as error:
+        except (requests.RequestException, KeyError, ValueError) as error:
             error_message = str(error)
 
             Clock.schedule_once(
@@ -169,10 +169,10 @@ class LowLevelReportScreen(Screen):
 
 
 class UserScreen(Screen):
+
     def check_login(self):
         username = self.ids.username_input.text
         password = self.ids.password_input.text
-
 
         # FIXME !!! this is not how passwords are done. fine for now but we need to implement proper passwords in the db schema.
         if username == "admin" and password == "trash123":
@@ -184,6 +184,7 @@ class UserScreen(Screen):
 
 class TrashTrackApp(MDApp):
     """the root application class."""
+
     def build(self):
         self.sm = ScreenManager()
 
@@ -222,7 +223,6 @@ class TrashTrackApp(MDApp):
         popup = ExitPopup()
         popup.open()
 
-
     def btn_lowlevelrpt(self):
         self.sm.current = "low_level_rpt"
 
@@ -232,24 +232,84 @@ class TrashTrackApp(MDApp):
     def btn_userlogin(self):
         self.sm.current = "user_login"
 
-
     def btn_start(self) -> None:
         """defines the behavior of the start button."""
 
-        engine = GeocoderEngine()
-        lat_long = engine.get_user_lat_long()
+        # Run location retrieval and upload in a background thread
+        Thread(
+            target=self.capture_and_upload_walk,
+            daemon=True
+        ).start()
 
-        app_grid = self.sm.get_screen("main").children[0]
+    def capture_and_upload_walk(self):
+        """Capture one GPS coordinate and upload it as a walk."""
 
-        if lat_long is None:
-            app_grid.ids.main_label.text = "Location unavailable"
-        else:
-            lat, long = lat_long
-            app_grid.ids.main_label.text = (
-                f"Latitude: {lat:.4f}\n"
-                f"Longitude: {long:.4f}"
+        try:
+            engine = GeocoderEngine()
+            lat_long = engine.get_user_lat_long()
+
+            if lat_long is None:
+                Clock.schedule_once(
+                    lambda dt: self.update_main_label(
+                        "Location unavailable"
+                    )
+                )
+                return
+
+            latitude, longitude = lat_long
+
+            # Create the walk payload
+            walk_data = {
+                "walk_creator_id": str(TESTING_USER_ID_BOB),
+                "walk_coords": [
+                    [longitude, latitude]
+                ],
+                "walk_weight_oz": 0.0
+            }
+
+            print("Latitude:", latitude)
+            print("Longitude:", longitude)
+
+            # Send the walk to the FastAPI endpoint
+            response = requests.post(
+                f"{API_URL}/walks",
+                json=walk_data,
+                timeout=15
             )
 
+            response.raise_for_status()
+
+            print("Walk uploaded successfully!")
+            print("Server response:", response.json())
+
+            Clock.schedule_once(
+                lambda dt: self.update_main_label(
+                    "Walk uploaded successfully!"
+                )
+            )
+
+        except requests.RequestException as error:
+            print("Walk upload error:", error)
+
+            Clock.schedule_once(
+                lambda dt: self.update_main_label(
+                    "Unable to upload walk. Check FastAPI connection."
+                )
+            )
+
+        except Exception as error:
+            print("Location error:", error)
+
+            Clock.schedule_once(
+                lambda dt: self.update_main_label(
+                    "Unable to retrieve location."
+                )
+            )
+
+    def update_main_label(self, message):
+        app_grid = self.sm.get_screen("main").children[0]
+
+        app_grid.ids.main_label.text = message
 
 
 if __name__ == "__main__":

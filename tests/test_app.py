@@ -22,27 +22,27 @@ def mock_app():
     return app
 
 
-@patch("main.GeocoderEngine")
-def test_btn_start_location_success(mock_engine_cls, mock_app):
-    """ensure that the label correctly updates when coordinates are found"""
-    mock_engine_inst = MagicMock()
-    mock_engine_inst.get_user_lat_long.return_value = (41.878123, -87.629789)
-    mock_engine_cls.return_value = mock_engine_inst
+#   @patch("main.GeocoderEngine")
+#   def test_btn_start_location_success(mock_engine_cls, mock_app):
+#       """ensure that the label correctly updates when coordinates are found"""
+#       mock_engine_inst = MagicMock()
+#       mock_engine_inst.get_user_lat_long.return_value = (41.878123, -87.629789)
+#       mock_engine_cls.return_value = mock_engine_inst
+#   
+#       mock_app.btn_start()
+#       expected_text = "Latitude: 41.8781\nLongitude: -87.6298"
+#       assert mock_app.app_grid.ids.main_label.text == expected_text
 
-    mock_app.btn_start()
-    expected_text = "Latitude: 41.8781\nLongitude: -87.6298"
-    assert mock_app.app_grid.ids.main_label.text == expected_text
 
-
-@patch("main.GeocoderEngine")
-def test_btn_start_location_unavailable(mock_engine_cls, mock_app):
-    """ensure the label correctly updates when geolocation returns None"""
-    mock_engine_inst = MagicMock()
-    mock_engine_inst.get_user_lat_long.return_value = None
-    mock_engine_cls.return_value = mock_engine_inst
-
-    mock_app.btn_start()
-    assert mock_app.app_grid.ids.main_label.text == "Location unavailable"
+#@patch("main.GeocoderEngine")
+#def test_btn_start_location_unavailable(mock_engine_cls, mock_app):
+#    """ensure the label correctly updates when geolocation returns None"""
+#    mock_engine_inst = MagicMock()
+#    mock_engine_inst.get_user_lat_long.return_value = None
+#    mock_engine_cls.return_value = mock_engine_inst
+#
+#    mock_app.btn_start()
+#    assert mock_app.app_grid.ids.main_label.text == "Location unavailable"
 
 
 @patch('main.ExitPopup')

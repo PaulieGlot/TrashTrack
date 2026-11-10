@@ -1,5 +1,4 @@
 kivy
-kivymd
 geocoder
 pymongo
 fastapi

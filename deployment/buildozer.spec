@@ -42,8 +42,7 @@ version = 0.1
 
 # (list) Application requirements
 # comma separated e.g. requirements = sqlite3,kivy
-requirements = python3, kivy, kivymd, sdl2, pyjnius, openssl, requests, certifi, chardet, geocoder, urllib3, idna, filetype, six, jinja2
-# (str) Custom source folders for requirements
+requirements = python3, kivy, sdl2, pyjnius, openssl, requests, certifi, chardet, geocoder, urllib3, idna, filetype, six, jinja2
 # Sets custom source for any requirements with recipes
 # requirements.source.kivy = ../../kivy
 
@@ -141,6 +140,7 @@ fullscreen = 1
 # the default, you will be shown the license when first running
 # buildozer.
 # android.accept_sdk_license = False
+android.accept_sdk_license = True
 
 # (str) Android entry point, default is ok for Kivy-based app
 #android.entrypoint = org.kivy.android.PythonActivity
@@ -334,7 +334,7 @@ android.allow_backup = True
 #p4a.fork = kivy
 
 # (str) python-for-android branch to use, defaults to master
-#p4a.branch = master
+p4a.branch = v2024.01.21
 
 # (str) python-for-android specific commit to use, defaults to HEAD, must be within p4a.branch
 #p4a.commit = HEAD

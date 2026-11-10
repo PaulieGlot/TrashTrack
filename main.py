@@ -10,8 +10,7 @@ Config.set("input", "mtdev", "disable")
 Config.set("input", "hidinput", "disable")
 Config.set("input", "mouse", "mouse,disable_on_activity")
 
-from kivymd.app import MDApp
-
+from kivy import app
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.popup import Popup
 from kivy.uix.screenmanager import Screen, ScreenManager
@@ -181,7 +180,7 @@ class UserScreen(Screen):
             self.ids.login_message.text = "Incorrect username or password."
 
 
-class TrashTrackApp(MDApp):
+class TrashTrackApp(App):
     """the root application class."""
 
     def build(self):

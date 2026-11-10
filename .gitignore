@@ -221,7 +221,5 @@ __marimo__/
 # Buildozer incidentals
 .buildozer
 .buildozer_global_cache
+.idea
 !deployment/buildozer.spec
-
-# Release files
-bin

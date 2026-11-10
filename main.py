@@ -1,4 +1,3 @@
-
 import os
 import sys
 from pathlib import Path
@@ -231,6 +230,64 @@ class TrashTrackApp(MDApp):
 
     def btn_userlogin(self):
         self.sm.current = "user_login"
+
+    def btn_download_geojson(self):
+        """Start downloading the GeoJSON file in a background thread."""
+
+        Thread(
+            target=self.download_geojson,
+            daemon=True
+        ).start()
+
+    def download_geojson(self):
+        """Download GeoJSON data from FastAPI and save it locally."""
+
+        try:
+            response = requests.get(
+                f"{API_URL}/geojson",
+                timeout=30
+            )
+
+            response.raise_for_status()
+
+            # Save the downloaded file to the client's machine
+            download_path = Path.home() / "Downloads"
+
+            download_path.mkdir(
+                parents=True,
+                exist_ok=True
+            )
+
+            file_path = download_path / "trashtrack.geojson"
+
+            with open(file_path, "wb") as geojson_file:
+                geojson_file.write(response.content)
+
+            Clock.schedule_once(
+                lambda dt: self.update_main_label(
+                    f"GeoJSON downloaded successfully! Saved to {file_path}"
+                )
+            )
+
+        except requests.RequestException as error:
+
+            print("GeoJSON download error:", error)
+
+            Clock.schedule_once(
+                lambda dt: self.update_main_label(
+                    "Unable to download GeoJSON. Check FastAPI connection."
+                )
+            )
+
+        except OSError as error:
+
+            print("File save error:", error)
+
+            Clock.schedule_once(
+                lambda dt: self.update_main_label(
+                    "Unable to save GeoJSON file."
+                )
+            )
 
     def btn_start(self) -> None:
         """defines the behavior of the start button."""

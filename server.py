@@ -1,5 +1,7 @@
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, status, Response
+from fastapi.encoders import jsonable_encoder
 from db.schema import (
     UserSchema,
     WalkSchema,
@@ -27,7 +29,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, JSONResponse
 
 
 #####################################################
@@ -250,10 +252,19 @@ async def retrieve_geojson():
     for feature in features:
         feature.pop("_id", None)
 
-    return {
+    geojson_data = {
         "type": "FeatureCollection",
         "features": features
     }
+
+    encoded_geojson = jsonable_encoder(geojson_data)
+
+    return JSONResponse(
+        content=encoded_geojson,
+        headers={
+            "Content-Disposition": 'attachment; filename="trashtrack.geojson"'
+        }
+    )
 
 
 @api_instance.get('/health', status_code=status.HTTP_200_OK)

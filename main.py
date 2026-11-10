@@ -68,24 +68,7 @@ class ExitPopup(Popup):
 
 class MainScreen(Screen):
     """The main application screen."""
-
-    def btn_start(self) -> None:
-        """defines the behavior of the start button."""
-
-        engine = GeocoderEngine()
-        lat_long = engine.get_user_lat_long()
-
-        app_grid = self.children[0]
-
-        if lat_long is None:
-            app_grid.ids.main_label.text = "Location unavailable"
-        else:
-            lat, long = lat_long
-            app_grid.ids.main_label.text = (
-                f"Latitude: {lat:.4f}\n"
-                f"Longitude: {long:.4f}"
-            )
-
+    pass
 
 class HighLevelReportScreen(Screen):
     pass
@@ -241,6 +224,25 @@ class TrashTrackApp(MDApp):
 
     def btn_userlogin(self):
         self.sm.current = "user_login"
+
+
+    def btn_start(self) -> None:
+        """defines the behavior of the start button."""
+
+        engine = GeocoderEngine()
+        lat_long = engine.get_user_lat_long()
+
+        app_grid = self.sm.get_screen("main").children[0]
+
+        if lat_long is None:
+            app_grid.ids.main_label.text = "Location unavailable"
+        else:
+            lat, long = lat_long
+            app_grid.ids.main_label.text = (
+                f"Latitude: {lat:.4f}\n"
+                f"Longitude: {long:.4f}"
+            )
+
 
 
 if __name__ == "__main__":

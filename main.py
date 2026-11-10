@@ -37,14 +37,17 @@ if not MONGO_URI:
     else:
         raise ValueError("MONGO_URI is missing from .env")
 
+
+API_URL = "http://127.0.0.1:8000"
+
 BASE_DIR = Path(__file__).resolve().parent
 KV_DIR = BASE_DIR / "kv"
 KV_FILES = [
-"trashtrack.kv",
-"popups.kv",
-"high_level_rpt.kv",
-"low_level_rpt.kv",
-"user_login.kv",
+    "trashtrack.kv",
+    "popups.kv",
+    "high_level_rpt.kv",
+    "low_level_rpt.kv",
+    "user_login.kv",
 ]
 for file in KV_FILES:
     Builder.load_file(str(KV_DIR / file))
@@ -63,13 +66,16 @@ class ExitPopup(Popup):
     pass
 
 
+class MainScreen(Screen):
+    """The main application screen."""
+    pass
+
 class HighLevelReportScreen(Screen):
     pass
 
 
 class LowLevelReportScreen(Screen):
 
-    API_URL = "http://127.0.0.1:8000"
 
     def on_enter(self):
         self.load_username()
@@ -86,7 +92,7 @@ class LowLevelReportScreen(Screen):
         # Send a request to the FastAPI endpoint to get the plot image
         try:
             response = requests.get(
-                f"{self.API_URL}/plot/{TESTING_USER_ID_BOB}",
+                f"{API_URL}/plot/{TESTING_USER_ID_BOB}",
             timeout=15
             )
 
@@ -134,7 +140,7 @@ class LowLevelReportScreen(Screen):
         # Send a request to the FastAPI endpoint to get the username
         try:
             response = requests.get(
-                f"{self.API_URL}/names/{TESTING_USER_ID_BOB}",
+                f"{API_URL}/names/{TESTING_USER_ID_BOB}",
                 timeout=15
             )
 
@@ -182,7 +188,7 @@ class TrashTrackApp(MDApp):
         self.sm = ScreenManager()
 
         # Main screen
-        main_screen = Screen(name="main")
+        main_screen = MainScreen(name="main")
         main_screen.add_widget(AppGrid())
         self.sm.add_widget(main_screen)
 
@@ -199,23 +205,6 @@ class TrashTrackApp(MDApp):
         self.sm.add_widget(user_screen)
 
         return self.sm
-
-    def btn_start(self) -> None:
-        """defines the behavior of the start button."""
-        engine = GeocoderEngine()
-        lat_long = engine.get_user_lat_long()
-
-        main_screen = self.sm.get_screen("main")
-        app_grid = main_screen.children[0]
-
-        if lat_long is None:
-            app_grid.ids.main_label.text = "Location unavailable"
-        else:
-            lat, long = lat_long
-            app_grid.ids.main_label.text = (
-                f"Latitude: {lat:.4f}\n"
-                f"Longitude: {long:.4f}"
-            )
 
     def show_coming_soon(self, feature):
         popup = Popup(
@@ -234,7 +223,6 @@ class TrashTrackApp(MDApp):
         popup.open()
 
 
-    
     def btn_lowlevelrpt(self):
         self.sm.current = "low_level_rpt"
 
@@ -243,6 +231,25 @@ class TrashTrackApp(MDApp):
 
     def btn_userlogin(self):
         self.sm.current = "user_login"
+
+
+    def btn_start(self) -> None:
+        """defines the behavior of the start button."""
+
+        engine = GeocoderEngine()
+        lat_long = engine.get_user_lat_long()
+
+        app_grid = self.sm.get_screen("main").children[0]
+
+        if lat_long is None:
+            app_grid.ids.main_label.text = "Location unavailable"
+        else:
+            lat, long = lat_long
+            app_grid.ids.main_label.text = (
+                f"Latitude: {lat:.4f}\n"
+                f"Longitude: {long:.4f}"
+            )
+
 
 
 if __name__ == "__main__":

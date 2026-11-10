@@ -1,5 +1,4 @@
 #: include kv/navbar.kv
-#: include kv/popups.kv
 
 <AppGrid>:
     cols: 1
@@ -12,6 +11,11 @@
 			cols: 1
 			Label:
 			    id: main_label
-			    text: "Hello World!"
+			    text: "Welcome to TrashTrack!"
+
+			Button:
+				id: start_tracking
+				text: "Start Tracking!"
+				on_release: app.btn_start()
 
         NavBar:

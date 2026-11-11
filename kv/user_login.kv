@@ -20,14 +20,14 @@
             height: 40
 
         TextInput:
-            id: username
+            id: username_input
             hint_text: "Enter your username"
             multiline: False
             size_hint_y: None
             height: 50
 
         TextInput:
-            id: password
+            id: password_input
             hint_text: "Enter your password"
             password: True
             multiline: False
@@ -45,8 +45,7 @@
             text: "Log in"
             size_hint_y: None
             height: 50
-            on_release:
-                login_message.text = "Please enter your username and password." if not username.text.strip() or not password.text else "Login service is not connected yet."
+            on_release: root.check_login()
 
         Widget:
 

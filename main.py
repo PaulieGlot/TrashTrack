@@ -170,16 +170,27 @@ class LowLevelReportScreen(Screen):
 class UserScreen(Screen):
 
     def check_login(self):
-        username = self.ids.username_input.text
+        username = self.ids.username_input.text.strip()
         password = self.ids.password_input.text
 
-        # FIXME !!! this is not how passwords are done. fine for now but we need to implement proper passwords in the db schema.
+        if not username and not password.strip():
+            self.ids.login_message.text = "Please enter your username and password."
+            return
+
+        if not username:
+            self.ids.login_message.text = "Please enter your username."
+            return
+
+        if not password.strip():
+            self.ids.login_message.text = "Please enter your password."
+            return
+
+        # Temporary demonstration credentials
         if username == "admin" and password == "trash123":
             self.ids.login_message.text = "Login successful!"
             self.manager.current = "main"
         else:
             self.ids.login_message.text = "Incorrect username or password."
-
 
 class TrashTrackApp(MDApp):
     """the root application class."""

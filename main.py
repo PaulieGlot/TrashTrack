@@ -332,7 +332,7 @@ class TrashTrackApp(MDApp):
                 "walk_coords": [
                     [longitude, latitude]
                 ],
-                "walk_weight_oz": 0.0
+                "walk_weight_oz": 16.0
             }
 
             print("Latitude:", latitude)

@@ -2,6 +2,7 @@
 import os
 from dotenv import load_dotenv
 from pymongo import AsyncMongoClient
+import logging
 
 load_dotenv()
 
@@ -27,7 +28,7 @@ geojson_collection = db["geojson"]
 async def connect_to_database():
     try:
         await client.admin.command("ping")
-        print("Connected successfully!")
+        logging.info("Connected successfully!")
 
         existing_collections = await db.list_collection_names()
 
@@ -37,18 +38,18 @@ async def connect_to_database():
             await db.create_collection("walks")
         if "geojson" not in existing_collections:
             await db.create_collection("geojson")
-        print("Collections verified!")
+        logging.info("Collections verified!")
 
         await users_collection.create_index(
             [("user_name", 1)],
             unique=True
         )
-        print("Unique username index verified!")
+        logging.info("Unique username index verified!")
 
         await geojson_collection.create_index(
             [("geometry", "2dsphere")]
         )
-        print("Geospatial index verified!")
+        logging.info("Geospatial index verified!")
 
     except Exception as e:
         raise ConnectionError(

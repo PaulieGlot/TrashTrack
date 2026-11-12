@@ -28,6 +28,8 @@ from io import BytesIO
 from utils.geocoder_engine import GeocoderEngine
 from uuid import UUID
 
+import logging
+
 load_dotenv()
 
 # find mongodb uri in .env file, if not found, use test database for pytest
@@ -128,7 +130,7 @@ class LowLevelReportScreen(Screen):
         self.ids.graph_status.text = (
             "Unable to load graph. Check FastAPI connection."
         )
-        print("Graph error:", error)
+        logging.error("Graph error:", error)
 
     def load_username(self):
         # Run the API request in a background thread
@@ -166,7 +168,7 @@ class LowLevelReportScreen(Screen):
     def show_username_error(self, error):
         # Display an error message if you can't connect to the FastAPI server
         self.ids.title_label.text = "User: Unavailable"
-        print("Username error:", error)
+        logging.error("Username error:", error)
 
 
 class UserScreen(Screen):
@@ -287,7 +289,7 @@ class TrashTrackApp(MDApp):
         except requests.RequestException as error:
 
             # for any GeoJson errors
-            print("GeoJSON download error:", error)
+            logging.error("GeoJSON download error:", error)
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
@@ -297,7 +299,7 @@ class TrashTrackApp(MDApp):
 
         except OSError as error:
 
-            print("File save error:", error)
+            logging.error("File save error:", error)
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
@@ -341,8 +343,8 @@ class TrashTrackApp(MDApp):
                 "walk_weight_oz": 16.0
             }
 
-            print("Latitude:", latitude)
-            print("Longitude:", longitude)
+            logging.info("Latitude:", latitude)
+            logging.info("Longitude:", longitude)
 
             # Send the walk to the FastAPI endpoint
             response = requests.post(
@@ -353,8 +355,8 @@ class TrashTrackApp(MDApp):
 
             response.raise_for_status()
 
-            print("Walk uploaded successfully!")
-            print("Server response:", response.json())
+            logging.info("Walk uploaded successfully!")
+            logging.info("Server response:", response.json())
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
@@ -364,7 +366,7 @@ class TrashTrackApp(MDApp):
 
         #if there is an error with the starting walk 
         except requests.RequestException as error:
-            print("Walk upload error:", error)
+            logging.info("Walk upload error:", error)
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
@@ -373,7 +375,7 @@ class TrashTrackApp(MDApp):
             )
 
         except Exception as error:
-            print("Location error:", error)
+            logging.error("Location error:", error)
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(

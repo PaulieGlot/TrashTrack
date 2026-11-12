@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-
+import logging
 
 class LocationEngineABC(ABC):
     """abstract base class specifying necessary methods and attributes for any location engine. if we have to edit this, it's kind of a big deal."""
@@ -9,12 +9,12 @@ class LocationEngineABC(ABC):
         ...
 
     def lat_long_test(self) -> None:
-        """prints off the coordinates in the terminal as a test. should write a tuple like (41.85, -87.65) ."""
+        """logs the coordinates as a test. should write a tuple like (41.85, -87.65) ."""
         coordinates = self.get_user_lat_long()
 
         if not coordinates:
-            print("Could not detect location.")        
+            logging.error("Could not detect location.")        
             return None
 
-        print(f"{coordinates}")
+        logging.info(f"{coordinates}")
         return None

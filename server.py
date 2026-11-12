@@ -31,6 +31,8 @@ import matplotlib.pyplot as plt
 
 from fastapi.responses import StreamingResponse, JSONResponse
 
+import logging
+
 
 #####################################################
 #                  DATABASE LIFESPAN                #
@@ -74,9 +76,9 @@ async def create_walk(walk: WalkSchema):
 
     result = await walks_collection.insert_one(walk_data)
     
-    print("Inserted ID:", result.inserted_id)
-    print("Database:", walks_collection.database.name)
-    print("Collections:", await db.list_collection_names())
+    logging.info("Inserted ID:", result.inserted_id)
+    logging.info("Database:", walks_collection.database.name)
+    logging.info("Collections:", await db.list_collection_names())
 
     await users_collection.update_one(
         {"_id": walk.walk_creator_id},
@@ -337,7 +339,7 @@ async def get_plot(user_id: UUID):
     # Closing the figure to safe on memory
     plt.close(fig)
 
-    # Print the created PNG in the LowLevelReport
+    # Display the created PNG in the LowLevelReport
     return StreamingResponse(
         buffer,
         media_type="image/png"

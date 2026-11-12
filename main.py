@@ -81,18 +81,18 @@ class HighLevelReportScreen(Screen):
 
 class LowLevelReportScreen(Screen):
 
-    def on_enter(self):
+    def on_enter(self) -> None:
         self.load_username()
         self.load_plot()
 
-    def load_plot(self):
+    def load_plot(self) -> None:
         # Run the API request in a background thread
         Thread(
             target=self.fetch_plot,
             daemon=True
         ).start()
 
-    def fetch_plot(self):
+    def fetch_plot(self) -> None:
         # Send a request to the FastAPI endpoint to get the plot image
         try:
             response = requests.get(
@@ -116,7 +116,7 @@ class LowLevelReportScreen(Screen):
                 lambda dt: self.show_plot_error(error_message)
             )
 
-    def display_plot(self, image_data):
+    def display_plot(self, image_data) -> None:
         # Displaying the raw PNG inside of Kivy widget
         image = CoreImage(
             BytesIO(image_data),
@@ -125,21 +125,21 @@ class LowLevelReportScreen(Screen):
         self.ids.graph_image.texture = image.texture
         self.ids.graph_status.text = "Report loaded successfully!"
 
-    def show_plot_error(self, error):
+    def show_plot_error(self, error) -> None:
         # Display an error message in the Kivy widget if you can't connect to the FastAPI server or if the request fails
         self.ids.graph_status.text = (
             "Unable to load graph. Check FastAPI connection."
         )
         logging.error("Graph error:", error)
 
-    def load_username(self):
+    def load_username(self) -> None:
         # Run the API request in a background thread
         Thread(
             target=self.fetch_username,
             daemon=True
         ).start()
 
-    def fetch_username(self):
+    def fetch_username(self) -> None:
         # Send a request to the FastAPI endpoint to get the username
         try:
             response = requests.get(
@@ -161,11 +161,11 @@ class LowLevelReportScreen(Screen):
                 lambda dt: self.show_username_error(error_message)
             )
 
-    def display_username(self, username):
+    def display_username(self, username) -> None:
         # Display the username in the widget
         self.ids.title_label.text = f"{username}'s legacy"
 
-    def show_username_error(self, error):
+    def show_username_error(self, error) -> None:
         # Display an error message if you can't connect to the FastAPI server
         self.ids.title_label.text = "User: Unavailable"
         logging.error("Username error:", error)
@@ -174,7 +174,7 @@ class LowLevelReportScreen(Screen):
 class UserScreen(Screen):
 
     #check and validate user login credentials
-    def check_login(self):
+    def check_login(self) -> None:
         username = self.ids.username_input.text.strip()
         password = self.ids.password_input.text
 
@@ -200,7 +200,7 @@ class UserScreen(Screen):
 class TrashTrackApp(MDApp):
     """the root application class."""
 
-    def build(self):
+    def build(self) -> ScreenManager:
         self.sm = ScreenManager()
 
         # Main screen
@@ -221,8 +221,9 @@ class TrashTrackApp(MDApp):
         self.sm.add_widget(user_screen)
 
         return self.sm
+
     # for features that are not yet implemented, show a "coming soon" popup
-    def show_coming_soon(self, feature):
+    def show_coming_soon(self, feature) -> None:
         popup = Popup(
             title="Coming Soon",
             content=Label(
@@ -239,16 +240,16 @@ class TrashTrackApp(MDApp):
         popup = ExitPopup()
         popup.open()
 
-    def btn_lowlevelrpt(self):
+    def btn_lowlevelrpt(self) -> None:
         self.sm.current = "low_level_rpt"
 
-    def btn_highlevelrpt(self):
+    def btn_highlevelrpt(self) -> None:
         self.sm.current = "high_level_rpt"
 
-    def btn_userlogin(self):
+    def btn_userlogin(self) -> None:
         self.sm.current = "user_login"
 
-    def btn_download_geojson(self):
+    def btn_download_geojson(self) -> None:
         """Start downloading the GeoJSON file in a background thread."""
 
         Thread(
@@ -256,7 +257,7 @@ class TrashTrackApp(MDApp):
             daemon=True
         ).start()
 
-    def download_geojson(self):
+    def download_geojson(self) -> None:
         """Download GeoJSON data from FastAPI and save it locally."""
 
         try:
@@ -317,7 +318,7 @@ class TrashTrackApp(MDApp):
             daemon=True
         ).start()
 
-    def capture_and_upload_walk(self):
+    def capture_and_upload_walk(self) -> None:
         """Capture one GPS coordinate and upload it as a walk."""
 
         try:
@@ -383,7 +384,7 @@ class TrashTrackApp(MDApp):
                 )
             )
 
-    def update_main_label(self, message):
+    def update_main_label(self, message) -> None:
         app_grid = self.sm.get_screen("main").children[0]
 
         app_grid.ids.main_label.text = message

@@ -30,6 +30,7 @@ from uuid import UUID
 
 load_dotenv()
 
+# find mongodb uri in .env file, if not found, use test database for pytest
 MONGO_URI = os.getenv("MONGO_URI")
 if not MONGO_URI:
     if "pytest" in sys.modules:
@@ -37,9 +38,10 @@ if not MONGO_URI:
     else:
         raise ValueError("MONGO_URI is missing from .env")
 
-
+# where the API is running, default to localhost if not specified in .env
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
+# loading and building the Kivy UI files
 BASE_DIR = Path(__file__).resolve().parent
 KV_DIR = BASE_DIR / "kv"
 KV_FILES = [
@@ -169,6 +171,7 @@ class LowLevelReportScreen(Screen):
 
 class UserScreen(Screen):
 
+    #check and validate user login credentials
     def check_login(self):
         username = self.ids.username_input.text.strip()
         password = self.ids.password_input.text
@@ -216,7 +219,7 @@ class TrashTrackApp(MDApp):
         self.sm.add_widget(user_screen)
 
         return self.sm
-
+    # for features that are not yet implemented, show a "coming soon" popup
     def show_coming_soon(self, feature):
         popup = Popup(
             title="Coming Soon",
@@ -227,6 +230,7 @@ class TrashTrackApp(MDApp):
         )
         popup.open()
 
+    #building out the exit button, low level report button, high level report button, user login button, and download geojson button
     def btn_exit(self) -> None:
         """defines the behavior of the exit button."""
 
@@ -282,6 +286,7 @@ class TrashTrackApp(MDApp):
 
         except requests.RequestException as error:
 
+            # for any GeoJson errors
             print("GeoJSON download error:", error)
 
             Clock.schedule_once(
@@ -300,6 +305,7 @@ class TrashTrackApp(MDApp):
                 )
             )
 
+    # start tracking buttons
     def btn_start(self) -> None:
         """defines the behavior of the start button."""
 
@@ -356,6 +362,7 @@ class TrashTrackApp(MDApp):
                 )
             )
 
+        #if there is an error with the starting walk 
         except requests.RequestException as error:
             print("Walk upload error:", error)
 

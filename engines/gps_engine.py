@@ -1,4 +1,4 @@
-from utils.location_engine import LocationEngineABC                        # type: ignore
+from engines.location_engine_abc import LocationEngineABC                        # type: ignore
 from kivy.clock import mainthread                                          # Required for safe UI updates
 from plyer import gps
 

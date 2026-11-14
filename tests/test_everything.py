@@ -1,2 +1,0 @@
-import client_side.tests
-import server_side.tests

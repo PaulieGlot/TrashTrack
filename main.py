@@ -130,7 +130,7 @@ class LowLevelReportScreen(Screen):
         self.ids.graph_status.text = (
             "Unable to load graph. Check FastAPI connection."
         )
-        logging.error("Graph error:", error)
+        logging.error("Graph error: %s", error)
 
     def load_username(self) -> None:
         # Run the API request in a background thread
@@ -168,7 +168,7 @@ class LowLevelReportScreen(Screen):
     def show_username_error(self, error) -> None:
         # Display an error message if you can't connect to the FastAPI server
         self.ids.title_label.text = "User: Unavailable"
-        logging.error("Username error:", error)
+        logging.error("Username error: %s", error)
 
 
 class UserScreen(Screen):
@@ -290,7 +290,7 @@ class TrashTrackApp(MDApp):
         except requests.RequestException as error:
 
             # for any GeoJson errors
-            logging.error("GeoJSON download error:", error)
+            logging.error("GeoJSON download error: %s", error)
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
@@ -300,7 +300,7 @@ class TrashTrackApp(MDApp):
 
         except OSError as error:
 
-            logging.error("File save error:", error)
+            logging.error("File save error: %s", error)
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
@@ -367,7 +367,7 @@ class TrashTrackApp(MDApp):
 
         #if there is an error with the starting walk 
         except requests.RequestException as error:
-            logging.info("Walk upload error:", error)
+            logging.info("Walk upload error: %s", error)
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
@@ -376,7 +376,7 @@ class TrashTrackApp(MDApp):
             )
 
         except Exception as error:
-            logging.error("Location error:", error)
+            logging.error("Location error: %s", error)
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(

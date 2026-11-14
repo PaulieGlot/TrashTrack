@@ -1,5 +1,5 @@
 
-import main
+import client_side.main
 
 from unittest.mock import Mock, patch
 from types import SimpleNamespace
@@ -19,13 +19,13 @@ def test_fetch_plot_success():
 
     scheduled_callbacks = []
 
-    with patch("main.requests.get", return_value=mock_response), \
+    with patch("client_side.main.requests.get", return_value=mock_response), \
          patch(
-             "main.Clock.schedule_once",
+             "client_side.main.Clock.schedule_once",
              side_effect=lambda callback, *args: scheduled_callbacks.append(callback)
          ):
 
-        main.LowLevelReportScreen.fetch_plot(screen)
+        client_side.main.LowLevelReportScreen.fetch_plot(screen)
 
         scheduled_callbacks[0](0)
 
@@ -46,9 +46,9 @@ def test_display_plot_success():
     fake_image = Mock()
     fake_image.texture = fake_texture
 
-    with patch("main.CoreImage", return_value=fake_image):
+    with patch("client_side.main.CoreImage", return_value=fake_image):
 
-        main.LowLevelReportScreen.display_plot(
+        client_side.main.LowLevelReportScreen.display_plot(
             screen, b"fake_png_image"
         )
 
@@ -70,14 +70,14 @@ def test_fetch_plot_failure():
     scheduled_callbacks = []
 
     with patch(
-        "main.requests.get",
-        side_effect=main.requests.RequestException("Connection failed")
+        "client_side.main.requests.get",
+        side_effect=client_side.main.requests.RequestException("Connection failed")
     ), patch(
-        "main.Clock.schedule_once",
+        "client_side.main.Clock.schedule_once",
         side_effect=lambda callback, *args: scheduled_callbacks.append(callback)
     ):
 
-        main.LowLevelReportScreen.fetch_plot(screen)
+        client_side.main.LowLevelReportScreen.fetch_plot(screen)
 
         scheduled_callbacks[0](0)
 

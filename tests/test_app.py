@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 # prevent Kivy from loading KV files during initialization - since we are only wanting to test pure logic, we mock Builder.load_file before importing the app
 with patch('kivy.lang.Builder.load_file') as mock_load:
-    from main import TrashTrackApp
+    from client_side.main import TrashTrackApp
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ def mock_app():
 #    assert mock_app.app_grid.ids.main_label.text == "Location unavailable"
 
 
-@patch('main.ExitPopup')
+@patch('client_side.main.ExitPopup')
 def test_btn_exit_opens_popup(mock_exit_popup_cls, mock_app):
     """ensure that pressing the exit button triggers the ExitPopup"""
     mock_popup_instance = MagicMock()
@@ -55,7 +55,7 @@ def test_btn_exit_opens_popup(mock_exit_popup_cls, mock_app):
     mock_popup_instance.open.assert_called_once()
 
 
-@patch('main.Popup')
+@patch('client_side.main.Popup')
 def test_show_coming_soon_opens_popup(mock_popup_cls, mock_app):
     """ensure that coming soon alerts correctly spawn message popup"""
     mock_popup_instance = MagicMock()

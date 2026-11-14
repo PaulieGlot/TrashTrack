@@ -1,0 +1,9 @@
+fastapi
+pydantic
+pydantic-settings
+pymongo
+beanie
+motor
+uvicorn
+pytest
+matplotlib

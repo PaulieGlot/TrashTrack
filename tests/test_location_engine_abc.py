@@ -1,4 +1,4 @@
-from utils.location_engine import LocationEngineABC
+from client_side.utils.location_engine import LocationEngineABC
 import logging
 
 class DummyLocationEngine(LocationEngineABC):

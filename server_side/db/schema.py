@@ -29,6 +29,25 @@ class UserSchema(BaseModel):
 
         return value
 
+#3 new classes made, UserCreate, UserInDB, and UserPublic
+class UserCreate(UserBase): 
+    password str = Field(min_length=8, max_length=128)
+
+class UserInDB(UserBase):
+    model_config = ConfigDict(populate_by_name=True)
+
+    user_id: UUID = Field(default_factory=uuid4, alias="_id")
+    hashed_password: str
+    user_walks: list[UUID] = Field(default_factory=list)
+
+class UserPublic(UserBase):
+    model_config = ConfigDict(populate_by_name=True)    
+
+    user_id: UUID = Field(alias = "_id")
+    user_walks: list[UUID] = Field(default_factory=list)
+                          
+#Mistake Above?
+
 class WalkSchema(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 

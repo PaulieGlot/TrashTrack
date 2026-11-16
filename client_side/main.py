@@ -30,7 +30,7 @@ from kivy.uix.textinput import TextInput
 from kivy.uix.button import Button
 from kivy.uix.popup import Popup
 
-# from client_side.utils.geocoder_engine import GeocoderEngine
+from client_side.utils.geocoder_engine import GeocoderEngine
 from uuid import UUID
 
 import logging

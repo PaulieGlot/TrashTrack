@@ -1,21 +1,26 @@
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, status, Response
-from fastapi.encoders import jsonable_encoder
+from fastapi import FastAPI, HTTPException, status, Response, Depends
+from fastapi.security import OAuth2PasswordRequestForm
 from db.schema import (
-    UserSchema,
+    UserCreate,
+    UserInDB,
+    UserPublic,
+    WalkCreate,
     WalkSchema,
     GeojsonFeatureSchema,
     GeojsonGeometrySchema,
-    GeojsonPropertiesSchema
+    GeojsonPropertiesSchema,
+)
+from auth import (
+    hash_password,
+    verify_password,
+    create_access_token,
+    get_current_user_id,
 )
 from db.config import (
-    db,
-    users_collection,
-    walks_collection,
-    geojson_collection,
     connect_to_database,
-    close_database_connection
+    close_database_connection,
 )
 from uuid import UUID
 from bson import ObjectId
@@ -155,90 +160,68 @@ async def delete_walk(walk_id: UUID):
 #####################################################
 
 DELETED_USER_ID = UUID("00000000-0000-0000-0000-000000000000")
-
-
-@api_instance.post('/users', status_code=status.HTTP_201_CREATED, response_model=UserSchema)
-async def create_user(user: UserSchema):
-
-    existing_user = await users_collection.find_one(
-        {"user_name": user.user_name}
-    )
-
+@api_instance.post('/users', status_code=status.HTTP_201_CREATED, response_model=UserPublic)
+async def create_user(payload: UserCreate):
+    existing_user = await users_collection.find_one({"user_name": payload.user_name})
     if existing_user is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Username already exists"
         )
-
-    user_data = user.model_dump(by_alias=True)
-
-    await users_collection.insert_one(user_data)
-
-    return user
-
-
-@api_instance.get('/users/{user_id}', status_code=status.HTTP_200_OK, response_model=UserSchema)
-async def retrieve_user(user_id: UUID):
-    user = await users_collection.find_one({"_id": user_id})
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
-        )
-
-    return UserSchema.model_validate(user)
-
-@api_instance.get("/names/{user_id}")
-async def retrieve_user_name(user_id: UUID):
-
-    user = await users_collection.find_one(
-        {"_id": user_id},
-        {"user_name": 1, "_id": 0}
+    new_user = UserInDB(
+        user_name=payload.user_name,
+        hashed_password=hash_password(payload.password)
     )
+    await users_collection.insert_one(new_user.model_dump(by_alias=True))
+    return UserPublic.model_validate(new_user.model_dump(by_alias=True))
+    
+@api_instance.post('/login')
+async def login(form_data: OAuth2PasswordRequestForm = Depends()):
+    username = form_data.username.strip().lower()
+    user = await users_collection.find_one({"user_name": username})
+    if user is None or not verify_password(form_data.password, user["hashed_password"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
+    access_token = create_access_token(user["_id"])
+    return {"access_token": access_token, "token_type": "bearer"}
+    
+@api_instance.get('/users/me', status_code=status.HTTP_200_OK, response_model=UserPublic)
+async def retrieve_current_user(current_user_id: UUID = Depends(get_current_user_id)):
+    user = await users_collection.find_one({"_id": current_user_id})
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
-        )
-
-    return {
-        "user_name": user["user_name"]
-    }
-
-
-@api_instance.put('/users/{user_id}', status_code=status.HTTP_200_OK)
-async def update_user(user_id: UUID, user_name: str):
-    result = await users_collection.update_one(
-        {"_id": user_id},
-        {"$set": {"user_name": user_name}} 
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        
+    return UserPublic.model_validate(user)
+    
+@api_instance.put('/users/me', status_code=status.HTTP_200_OK)
+async def update_current_user(
+    user_name: str,
+    current_user_id: UUID = Depends(get_current_user_id)):
+    clean_name = user_name.strip().lower()
+    if not clean_name:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username cannot be empty")
+    existing = await users_collection.find_one({"user_name": clean_name, "_id": {"$ne": current_user_id}})
+    if existing:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already exists")
+    await users_collection.update_one(
+        {"_id": current_user_id},
+        {"$set": {"user_name": clean_name}}
     )
-
-    if result.matched_count == 0:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
-        )
-
     return {"message": "User updated successfully"}
-
-
-@api_instance.delete('/users/{user_id}', status_code=status.HTTP_204_NO_CONTENT)
-async def delete_user(user_id: UUID):
-    result = await users_collection.delete_one({"_id": user_id})
-
+    
+@api_instance.delete('/users/me', status_code=status.HTTP_204_NO_CONTENT)
+async def delete_current_user(current_user_id: UUID = Depends(get_current_user_id)):
+    result = await users_collection.delete_one({"_id": current_user_id})
     if result.deleted_count == 0:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
-        )
-
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     await walks_collection.update_many(
-        {"walk_creator_id": user_id},
+        {"walk_creator_id": current_user_id},
         {"$set": {"walk_creator_id": DELETED_USER_ID}}
     )
-
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

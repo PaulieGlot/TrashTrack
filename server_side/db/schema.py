@@ -33,15 +33,8 @@ class UserPublic(UserBase):
     user_id: UUID = Field(alias = "_id")
     user_walks: list[UUID] = Field(default_factory=list)
 
-class WalkSchema(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
 
-    walk_id: UUID = Field(
-        default_factory=uuid4,
-        alias="_id"
-    )
-
-    walk_creator_id: UUID
+class WalkCreate(BaseModel):
     walk_coords: list[tuple[float, float]] = Field(min_length=1)
     walk_weight_oz: float = Field(ge=0)
 
@@ -51,11 +44,15 @@ class WalkSchema(BaseModel):
         for longitude, latitude in coordinates:
             if not -90 <= latitude <= 90:
                 raise ValueError("Invalid latitude")
-
             if not -180 <= longitude <= 180:
                 raise ValueError("Invalid longitude")
-
         return coordinates
+
+
+class WalkSchema(WalkCreate):
+    model_config = ConfigDict(populate_by_name=True)
+    walk_id: UUID = Field(default_factory=uuid4, alias="_id")
+    walk_creator_id: UUID
 
 
 class GeojsonGeometrySchema(BaseModel):

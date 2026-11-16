@@ -18,7 +18,7 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase): 
-    password str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=8, max_length=128)
 
 class UserInDB(UserBase):
     model_config = ConfigDict(populate_by_name=True)

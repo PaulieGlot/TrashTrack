@@ -1,4 +1,4 @@
-from client_side.utils.location_engine import LocationEngineABC
+from utils.location_engine import LocationEngineABC
 import geocoder                                                     # type: ignore
 
 

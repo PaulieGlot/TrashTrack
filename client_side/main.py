@@ -25,7 +25,7 @@ import requests
 from threading import Thread
 from io import BytesIO
 
-from client_side.utils.geocoder_engine import GeocoderEngine
+from utils.geocoder_engine import GeocoderEngine
 from uuid import UUID
 
 import logging

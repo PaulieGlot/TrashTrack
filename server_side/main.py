@@ -46,6 +46,8 @@ import logging
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await connect_to_database()
+    await users_collection.create_index("user_name", unique=True)
+    await walks_collection.create_index("walk_creator_id")
     yield
     await close_database_connection()
 
@@ -68,91 +70,61 @@ async def read_root():
 #                      WALKS                        #
 #####################################################
 
+@api_instance.get('/walks', status_code=status.HTTP_200_OK, response_model=list[WalkSchema])
+async def list_my_walks(current_user_id: UUID = Depends(get_current_user_id)):
+    cursor = walks_collection.find({"walk_creator_id": current_user_id})
+    walks = await cursor.to_list(length=1000)
+    return [WalkSchema.model_validate(w) for w in walks]
+
 @api_instance.post('/walks', status_code=status.HTTP_201_CREATED, response_model=WalkSchema)
-async def create_walk(walk: WalkSchema):
-    user = await users_collection.find_one({"_id": walk.walk_creator_id})
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
-        )
-
-    walk_data = walk.model_dump(by_alias=True)
-
-    result = await walks_collection.insert_one(walk_data)
-    
-    logging.info("Inserted ID:", result.inserted_id)
-    logging.info("Database:", walks_collection.database.name)
-    logging.info("Collections:", await db.list_collection_names())
-
-    await users_collection.update_one(
-        {"_id": walk.walk_creator_id},
-        {
-            "$push": {
-                "user_walks": result.inserted_id
-            }
-        }
+async def create_walk(
+    walk_in: WalkCreate,
+    current_user_id: UUID = Depends(get_current_user_id)):
+    walk = WalkSchema(
+        walk_creator_id=current_user_id,
+        walk_coords=walk_in.walk_coords,
+        walk_weight_oz=walk_in.walk_weight_oz
     )
-
-    geojson_features = []
+    walk_data = walk.model_dump(by_alias=True)
+    result = await walks_collection.insert_one(walk_data)
+    await users_collection.update_one(
+        {"_id": current_user_id},
+        {"$push": {"user_walks": result.inserted_id}}
+    )
     weight_per_point_oz = (
         walk.walk_weight_oz / len(walk.walk_coords) if walk.walk_coords else 0
     )
-
-    for coords in walk.walk_coords:
-        feature = GeojsonFeatureSchema(
-            geometry=GeojsonGeometrySchema(
-                coordinates=coords
-            ),
+    geojson_features = [
+        GeojsonFeatureSchema(
+            geometry=GeojsonGeometrySchema(coordinates=coords),
             properties=GeojsonPropertiesSchema(
                 walk_id=walk.walk_id,
                 weight_oz=weight_per_point_oz
             )
-        )
-        geojson_features.append(
-            feature.model_dump(
-                by_alias=True,
-                mode="python"
-            )
-        )
-
+        ).model_dump(by_alias=True, mode="python")
+        for coords in walk.walk_coords
+    ]
     if geojson_features:
         await geojson_collection.insert_many(geojson_features)
-
     return walk
-
-
+    
 @api_instance.delete('/walks/{walk_id}', status_code=status.HTTP_204_NO_CONTENT)
-async def delete_walk(walk_id: UUID):
-
-    walk = await walks_collection.find_one(
-        {"_id": walk_id}
-    )
-
+async def delete_walk(
+    walk_id: UUID,
+    current_user_id: UUID = Depends(get_current_user_id)):
+    walk = await walks_collection.find_one({"_id": walk_id})
     if walk is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Walk not found"
-        )
-
-    await walks_collection.delete_one(
-        {"_id": walk_id}
-    )
-
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Walk not found")
+    if walk["walk_creator_id"] != current_user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to delete this walk")
+    await walks_collection.delete_one({"_id": walk_id})
     await users_collection.update_one(
-        {"_id": walk["walk_creator_id"]},
-        {
-            "$pull": {
-                "user_walks": walk_id
-            }
-        }
+        {"_id": current_user_id},
+        {"$pull": {"user_walks": walk_id}}
     )
-
-    await geojson_collection.delete_many(
-        {"properties.walk_id": walk_id}
-    )
-
+    await geojson_collection.delete_many({"properties.walk_id": walk_id})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
 
 
 #####################################################
@@ -261,6 +233,14 @@ async def retrieve_status():
 #####################################################
 #                    LOW LEVEL REPORTS              #
 #####################################################
+
+
+@api_instance.get("/plot", status_code=status.HTTP_200_OK)
+async def get_my_plot(current_user_id: UUID = Depends(get_current_user_id)):
+    walks = await walks_collection.find(
+        {"walk_creator_id": current_user_id},
+        {"walk_weight_oz": 1, "_id": 0}
+    ).to_list(length=1000)
 
 @api_instance.get("/plot/{user_id}", status_code=status.HTTP_200_OK)
 async def get_plot(user_id: UUID):

@@ -2,6 +2,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, status, Response, Depends
 from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.encoders import jsonable_encoder
 from db.schema import (
     UserCreate,
     UserInDB,
@@ -21,6 +22,9 @@ from auth import (
 from db.config import (
     connect_to_database,
     close_database_connection,
+    users_collection,
+    walks_collection,
+    geojson_collection,
 )
 from uuid import UUID
 from bson import ObjectId
@@ -46,8 +50,6 @@ import logging
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await connect_to_database()
-    await users_collection.create_index("user_name", unique=True)
-    await walks_collection.create_index("walk_creator_id")
     yield
     await close_database_connection()
 

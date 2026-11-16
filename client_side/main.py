@@ -64,6 +64,8 @@ for file in KV_FILES:
 
 TESTING_USER_ID_BOB = UUID("a60fa6b9-bce1-4800-a5dc-088a48e62511")
 
+LOCATION_ENGINE_DELAY_SECONDS = 30
+
 
 class AppGrid(GridLayout):
     """the application content class."""
@@ -394,7 +396,7 @@ class TrashTrackApp(MDApp):
                 logging.error("GPS collection error: %s", error)
 
             # Collect another location after 5 seconds
-            self.stop_event.wait(5)
+            self.stop_event.wait(LOCATION_ENGINE_DELAY_SECONDS)
 
     # STOP TRACKING
     def stop_tracking(self) -> None:

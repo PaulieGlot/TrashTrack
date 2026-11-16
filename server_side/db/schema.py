@@ -4,21 +4,9 @@ from uuid import UUID, uuid4
 from typing import Literal
 
 
-class UserSchema(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    user_id: UUID = Field(
-        default_factory=uuid4,
-        alias="_id"
-    )
-
-    user_name: str = Field(
-        min_length=1,
-        max_length=30
-    )
-
-    user_walks: list[UUID] = Field(default_factory=list)
-
+class UserBase(BaseModel):
+    user_name: str = Field(min_length=1, max_length=30)
+        
     @field_validator("user_name")
     @classmethod
     def validate_username(cls, value: str):
@@ -26,10 +14,9 @@ class UserSchema(BaseModel):
 
         if not value:
             raise ValueError("Username cannot be empty")
-
         return value
 
-#3 new classes made, UserCreate, UserInDB, and UserPublic
+
 class UserCreate(UserBase): 
     password str = Field(min_length=8, max_length=128)
 
@@ -45,8 +32,6 @@ class UserPublic(UserBase):
 
     user_id: UUID = Field(alias = "_id")
     user_walks: list[UUID] = Field(default_factory=list)
-                          
-#Mistake Above?
 
 class WalkSchema(BaseModel):
     model_config = ConfigDict(populate_by_name=True)

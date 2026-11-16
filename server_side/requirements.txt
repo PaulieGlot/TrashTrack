@@ -7,6 +7,6 @@ motor
 uvicorn
 pytest
 matplotlib
-jwt
+pyjwt
 pwdlib
 python-multipart

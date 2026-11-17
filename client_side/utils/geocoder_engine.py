@@ -1,16 +1,42 @@
+import os
+import requests
+import logging
+from dotenv import load_dotenv
 from client_side.utils.location_engine import LocationEngineABC
-import geocoder                                                     # type: ignore
+
+load_dotenv()
 
 
 class GeocoderEngine(LocationEngineABC):
-    """a location engine built around the geocoder library."""
+    """a location engine built around direct requests to the IPinfo API."""
+
     def get_user_lat_long(self) -> tuple[float, float] | None:
         """returns a tuple containing the user's latitude and longitude."""
-        g = geocoder.ip('me')                                       # tell geocoder to use this machine's current public IP address. precision and accuracy not great but enough for PoC desktop app
-        if not g.latlng:                                            # ensure that we have geolocation available
-            return None
+        token = os.getenv("IPINFO_TOKEN")
+        
+        url = f"https://ipinfo.io/json"
+        if token:
+            url += f"?token={token}"
 
-        return float(g.latlng[0]), float(g.latlng[1])               # geocoder.ip.latlng is a list of floats. we want a tuple since we know we need only lat and long for each entry
+        try:
+            response = requests.get(url, timeout=10)
+            response.raise_for_status()
+            
+            data = response.json()
+            loc = data.get("loc")  # IPinfo returns location as a "lat,lon" string
+
+            if not loc:
+                return None
+
+            lat_str, lon_str = loc.split(",")
+            return float(lat_str), float(lon_str)
+
+        except requests.RequestException as error:
+            logging.error("IPinfo request error: %s", error)
+            return None
+        except (ValueError, KeyError) as error:
+            logging.error("Error parsing coordinate data: %s", error)
+            return None
 
 
 if __name__ == "__main__":

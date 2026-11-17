@@ -22,8 +22,13 @@ from kivy.core.image import Image as CoreImage
 
 from dotenv import load_dotenv
 import requests
-from threading import Thread
+from threading import Thread, Event
 from io import BytesIO
+
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.textinput import TextInput
+from kivy.uix.button import Button
+from kivy.uix.popup import Popup
 
 from client_side.utils.geocoder_engine import GeocoderEngine
 from uuid import UUID
@@ -58,6 +63,8 @@ for file in KV_FILES:
 
 
 TESTING_USER_ID_BOB = UUID("a60fa6b9-bce1-4800-a5dc-088a48e62511")
+
+LOCATION_ENGINE_DELAY_SECONDS = 30
 
 
 class AppGrid(GridLayout):
@@ -309,45 +316,204 @@ class TrashTrackApp(MDApp):
             )
 
     # start tracking buttons
-    def btn_start(self) -> None:
-        """defines the behavior of the start button."""
+    
+    def build(self) -> ScreenManager:
+        self.sm = ScreenManager()
 
-        # Run location retrieval and upload in a background thread
+        # Tracking variables
+        self.tracking = False
+        self.walk_coords = []
+        self.stop_event = Event()
+        self.gps_thread = None
+
+        # Main screen
+        main_screen = MainScreen(name="main")
+        main_screen.add_widget(AppGrid())
+        self.sm.add_widget(main_screen)
+
+        # Other screens
+        report_screen = HighLevelReportScreen(name="high_level_rpt")
+        self.sm.add_widget(report_screen)
+
+        low_level_report_screen = LowLevelReportScreen(
+            name="low_level_rpt"
+        )
+        self.sm.add_widget(low_level_report_screen)
+
+        user_screen = UserScreen(name="user_login")
+        self.sm.add_widget(user_screen)
+
+        return self.sm
+
+    # START / END TRACKING
+    def btn_start(self) -> None:
+
+        # If already tracking, stop the walk
+        if self.tracking:
+            self.stop_tracking()
+            return
+
+        # Start a new walk
+        self.tracking = True
+        self.walk_coords = []
+        self.stop_event = Event()
+
+        self.update_main_label("Tracking started! Collecting GPS locations...")
+
+        # Start GPS collection in background
+        self.gps_thread = Thread(
+            target=self.capture_locations,
+            daemon=True
+        )
+        self.gps_thread.start()
+
+    # COLLECT GPS LOCATIONS
+    def capture_locations(self) -> None:
+
+        engine = GeocoderEngine()
+
+        while not self.stop_event.is_set():
+
+            try:
+                lat_long = engine.get_user_lat_long()
+
+                if lat_long is not None:
+                    latitude, longitude = lat_long
+
+                    # GeoJSON coordinate order: longitude, latitude
+                    self.walk_coords.append([
+                        longitude,
+                        latitude
+                    ])
+
+                    logging.info(
+                        "GPS location collected: %s, %s",
+                        latitude,
+                        longitude
+                    )
+
+            except Exception as error:
+                logging.error("GPS collection error: %s", error)
+
+            # Collect another location after 5 seconds
+            self.stop_event.wait(LOCATION_ENGINE_DELAY_SECONDS)
+
+    # STOP TRACKING
+    def stop_tracking(self) -> None:
+
+        self.tracking = False
+        self.stop_event.set()
+
+        self.update_main_label(
+            "Walk ended! Enter the weight you collected."
+        )
+
+        # Wait for GPS thread to finish before opening popup
         Thread(
-            target=self.capture_and_upload_walk,
+            target=self.wait_for_gps,
             daemon=True
         ).start()
 
-    def capture_and_upload_walk(self) -> None:
-        """Capture one GPS coordinate and upload it as a walk."""
+    def wait_for_gps(self) -> None:
+
+        if self.gps_thread:
+            self.gps_thread.join()
+
+        Clock.schedule_once(
+            lambda dt: self.show_weight_popup()
+        )
+
+    # WEIGHT INPUT POPUP
+    def show_weight_popup(self) -> None:
+
+        layout = BoxLayout(
+            orientation="vertical",
+            padding=15,
+            spacing=10
+        )
+
+        layout.add_widget(
+            Label(text="How much trash did you collect?")
+        )
+
+        self.weight_input = TextInput(
+            hint_text="Enter weight in ounces",
+            multiline=False,
+            input_filter="float",
+            size_hint_y=None,
+            height=45
+        )
+
+        layout.add_widget(self.weight_input)
+
+        save_button = Button(
+            text="Save Walk",
+            size_hint_y=None,
+            height=45
+        )
+
+        save_button.bind(
+            on_release=lambda instance: self.save_walk()
+        )
+
+        layout.add_widget(save_button)
+
+        self.weight_popup = Popup(
+            title="Walk Completed",
+            content=layout,
+            size_hint=(0.8, 0.5)
+        )
+
+        self.weight_popup.open()
+
+    # VALIDATE AND SAVE WEIGHT
+    def save_walk(self) -> None:
+
+        weight_text = self.weight_input.text.strip()
+
+        if not weight_text:
+            self.update_main_label("Please enter a weight.")
+            return
 
         try:
-            engine = GeocoderEngine()
-            lat_long = engine.get_user_lat_long()
+            weight = float(weight_text)
 
-            if lat_long is None:
-                Clock.schedule_once(
-                    lambda dt: self.update_main_label(
-                        "Location unavailable"
-                    )
+            if weight <= 0:
+                self.update_main_label(
+                    "Weight must be greater than zero."
                 )
                 return
 
-            latitude, longitude = lat_long
+        except ValueError:
+            self.update_main_label("Please enter a valid weight.")
+            return
 
-            # Create the walk payload
-            walk_data = {
-                "walk_creator_id": str(TESTING_USER_ID_BOB),
-                "walk_coords": [
-                    [longitude, latitude]
-                ],
-                "walk_weight_oz": 16.0
-            }
+        if not self.walk_coords:
+            self.update_main_label(
+                "No GPS locations were collected. Walk not saved."
+            )
+            self.weight_popup.dismiss()
+            return
 
-            logging.info("Latitude:", latitude)
-            logging.info("Longitude:", longitude)
+        self.weight_popup.dismiss()
 
-            # Send the walk to the FastAPI endpoint
+        # Upload walk in background
+        Thread(
+            target=self.upload_walk,
+            args=(weight,),
+            daemon=True
+        ).start()
+
+    # UPLOAD WALK TO FASTAPI
+    def upload_walk(self, weight: float) -> None:
+
+        walk_data = {
+            "walk_creator_id": str(TESTING_USER_ID_BOB),
+            "walk_coords": self.walk_coords,
+            "walk_weight_oz": weight
+        }
+
+        try:
             response = requests.post(
                 f"{API_URL}/walks",
                 json=walk_data,
@@ -357,32 +523,23 @@ class TrashTrackApp(MDApp):
             response.raise_for_status()
 
             logging.info("Walk uploaded successfully!")
-            logging.info("Server response:", response.json())
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
-                    "Walk uploaded successfully!"
+                    f"Walk saved! You collected {weight} ounces of trash!"
                 )
             )
 
-        #if there is an error with the starting walk 
         except requests.RequestException as error:
-            logging.info("Walk upload error: %s", error)
+
+            logging.error("Walk upload error: %s", error)
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
-                    "Unable to upload walk. Check FastAPI connection."
+                    "Unable to save walk. Check FastAPI connection."
                 )
             )
 
-        except Exception as error:
-            logging.error("Location error: %s", error)
-
-            Clock.schedule_once(
-                lambda dt: self.update_main_label(
-                    "Unable to retrieve location."
-                )
-            )
 
     def update_main_label(self, message) -> None:
         app_grid = self.sm.get_screen("main").children[0]

@@ -8,5 +8,5 @@ uvicorn
 pytest
 matplotlib
 pyjwt
-pwdlib
+pwdlib[argon2]
 python-multipart

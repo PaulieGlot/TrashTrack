@@ -1,9 +1,6 @@
-from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 import jwt
 import pytest
-from fastapi import Depends, FastAPI, status
-from fastapi.testclient import TestClient
 
 from server_side.auth import (
     ALGORITHM,

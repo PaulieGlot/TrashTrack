@@ -25,13 +25,7 @@ import requests
 from threading import Thread, Event
 from io import BytesIO
 
-from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.textinput import TextInput
-from kivy.uix.button import Button
-from kivy.uix.popup import Popup
-
 from client_side.utils.geocoder_engine import GeocoderEngine
-from uuid import UUID
 
 import logging
 
@@ -60,9 +54,6 @@ KV_FILES = [
 ]
 for file in KV_FILES:
     Builder.load_file(str(KV_DIR / file))
-
-
-TESTING_USER_ID_BOB = UUID("a60fa6b9-bce1-4800-a5dc-088a48e62511")
 
 LOCATION_ENGINE_DELAY_SECONDS = 30
 
@@ -93,38 +84,36 @@ class LowLevelReportScreen(Screen):
         self.load_plot()
 
     def load_plot(self) -> None:
-        # Run the API request in a background thread
         Thread(
             target=self.fetch_plot,
             daemon=True
         ).start()
 
     def fetch_plot(self) -> None:
-        # Send a request to the FastAPI endpoint to get the plot image
         try:
+            app_instance = MDApp.get_running_app()
+            headers = app_instance.get_auth_headers()
+
             response = requests.get(
-                f"{API_URL}/plot/{TESTING_USER_ID_BOB}",
+                f"{API_URL}/plot",
+                headers=headers,
                 timeout=15
             )
 
             response.raise_for_status()
             image_data = response.content
 
-            # Send image to Kivy's main thread
             Clock.schedule_once(
                 lambda dt: self.display_plot(image_data)
             )
 
         except requests.RequestException as error:
-            # Save error message before scheduling callback
             error_message = str(error)
-
             Clock.schedule_once(
                 lambda dt: self.show_plot_error(error_message)
             )
 
     def display_plot(self, image_data) -> None:
-        # Displaying the raw PNG inside of Kivy widget
         image = CoreImage(
             BytesIO(image_data),
             ext="png"
@@ -133,24 +122,25 @@ class LowLevelReportScreen(Screen):
         self.ids.graph_status.text = "Report loaded successfully!"
 
     def show_plot_error(self, error) -> None:
-        # Display an error message in the Kivy widget if you can't connect to the FastAPI server or if the request fails
         self.ids.graph_status.text = (
-            "Unable to load graph. Check FastAPI connection."
+            "Unable to load graph. Check FastAPI connection or login status."
         )
         logging.error("Graph error: %s", error)
 
     def load_username(self) -> None:
-        # Run the API request in a background thread
         Thread(
             target=self.fetch_username,
             daemon=True
         ).start()
 
     def fetch_username(self) -> None:
-        # Send a request to the FastAPI endpoint to get the username
         try:
+            app_instance = MDApp.get_running_app()
+            headers = app_instance.get_auth_headers()
+
             response = requests.get(
-                f"{API_URL}/names/{TESTING_USER_ID_BOB}",
+                f"{API_URL}/users/me",
+                headers=headers,
                 timeout=15
             )
 
@@ -163,24 +153,20 @@ class LowLevelReportScreen(Screen):
 
         except (requests.RequestException, KeyError, ValueError) as error:
             error_message = str(error)
-
             Clock.schedule_once(
                 lambda dt: self.show_username_error(error_message)
             )
 
     def display_username(self, username) -> None:
-        # Display the username in the widget
-        self.ids.title_label.text = f"{username}'s legacy"
+        self.ids.title_label.text = f"{username.capitalize()}'s legacy"
 
     def show_username_error(self, error) -> None:
-        # Display an error message if you can't connect to the FastAPI server
         self.ids.title_label.text = "User: Unavailable"
         logging.error("Username error: %s", error)
 
 
 class UserScreen(Screen):
 
-    #check and validate user login credentials
     def check_login(self) -> None:
         username = self.ids.username_input.text.strip()
         password = self.ids.password_input.text
@@ -197,18 +183,62 @@ class UserScreen(Screen):
             self.ids.login_message.text = "Please enter your password."
             return
 
-        # Temporary demonstration credentials
-        if username == "admin" and password == "trash123":
-            self.ids.login_message.text = "Login successful!"
-            self.manager.current = "main"
-        else:
-            self.ids.login_message.text = "Incorrect username or password."
+        Thread(
+            target=self.authenticate_user,
+            args=(username, password),
+            daemon=True
+        ).start()
+
+    def authenticate_user(self, username, password) -> None:
+        try:
+            response = requests.post(
+                f"{API_URL}/login",
+                data={"username": username, "password": password},
+                timeout=15
+            )
+
+            response.raise_for_status()
+            data = response.json()
+            token = data.get("access_token")
+
+            app_instance = MDApp.get_running_app()
+            app_instance.auth_token = token
+
+            Clock.schedule_once(lambda dt: self.on_login_success())
+
+        except requests.RequestException as error:
+            logging.error("Login connection error: %s", error)
+            Clock.schedule_once(lambda dt: self.on_login_failure("Incorrect username/password or server offline."))
+
+    def on_login_success(self) -> None:
+        self.ids.login_message.text = "Login successful!"
+        self.manager.current = "main"
+
+    def on_login_failure(self, message) -> None:
+        self.ids.login_message.text = message
+
 
 class WalkWeightPopup(Popup):
     pass
 
+
 class TrashTrackApp(MDApp):
     """the root application class."""
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.auth_token = None
+        self.tracking = False
+        self.walk_coords = []
+        self.stop_event = Event()
+        self.gps_thread = None
+        self.weight_popup = None
+        self.weight_input = None
+
+    def get_auth_headers(self) -> dict:
+        if self.auth_token:
+            return {"Authorization": f"Bearer {self.auth_token}"}
+        return {}
 
     def build(self) -> ScreenManager:
         self.sm = ScreenManager()
@@ -232,7 +262,6 @@ class TrashTrackApp(MDApp):
 
         return self.sm
 
-    # for features that are not yet implemented, show a "coming soon" popup
     def show_coming_soon(self, feature) -> None:
         popup = Popup(
             title="Coming Soon",
@@ -243,10 +272,7 @@ class TrashTrackApp(MDApp):
         )
         popup.open()
 
-    #building out the exit button, low level report button, high level report button, user login button, and download geojson button
     def btn_exit(self) -> None:
-        """defines the behavior of the exit button."""
-
         popup = ExitPopup()
         popup.open()
 
@@ -260,16 +286,12 @@ class TrashTrackApp(MDApp):
         self.sm.current = "user_login"
 
     def btn_download_geojson(self) -> None:
-        """Start downloading the GeoJSON file in a background thread."""
-
         Thread(
             target=self.download_geojson,
             daemon=True
         ).start()
 
     def download_geojson(self) -> None:
-        """Download GeoJSON data from FastAPI and save it locally."""
-
         try:
             response = requests.get(
                 f"{API_URL}/geojson",
@@ -278,7 +300,6 @@ class TrashTrackApp(MDApp):
 
             response.raise_for_status()
 
-            # Save the downloaded file to the client's machine
             download_path = Path.home() / "Downloads"
 
             download_path.mkdir(
@@ -298,10 +319,7 @@ class TrashTrackApp(MDApp):
             )
 
         except requests.RequestException as error:
-
-            # for any GeoJson errors
             logging.error("GeoJSON download error: %s", error)
-
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
                     "Unable to download GeoJSON. Check FastAPI connection."
@@ -309,85 +327,44 @@ class TrashTrackApp(MDApp):
             )
 
         except OSError as error:
-
             logging.error("File save error: %s", error)
-
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
                     "Unable to save GeoJSON file."
                 )
             )
 
-    # start tracking buttons
-    
-    def build(self) -> ScreenManager:
-        self.sm = ScreenManager()
-
-        # Tracking variables
-        self.tracking = False
-        self.walk_coords = []
-        self.stop_event = Event()
-        self.gps_thread = None
-
-        # Main screen
-        main_screen = MainScreen(name="main")
-        main_screen.add_widget(AppGrid())
-        self.sm.add_widget(main_screen)
-
-        # Other screens
-        report_screen = HighLevelReportScreen(name="high_level_rpt")
-        self.sm.add_widget(report_screen)
-
-        low_level_report_screen = LowLevelReportScreen(
-            name="low_level_rpt"
-        )
-        self.sm.add_widget(low_level_report_screen)
-
-        user_screen = UserScreen(name="user_login")
-        self.sm.add_widget(user_screen)
-
-        return self.sm
-
-    # START / END TRACKING
     def btn_start(self) -> None:
+        if not self.auth_token:
+            self.update_main_label("You must log in before tracking a walk.")
+            return
 
-        # If already tracking, stop the walk
         if self.tracking:
             self.stop_tracking()
             return
 
-        # Start a new walk
         self.tracking = True
         self.walk_coords = []
         self.stop_event = Event()
 
         self.update_main_label("Tracking started! Collecting GPS locations...")
 
-        # Start GPS collection in background
         self.gps_thread = Thread(
             target=self.capture_locations,
             daemon=True
         )
         self.gps_thread.start()
 
-    # COLLECT GPS LOCATIONS
     def capture_locations(self) -> None:
-
         engine = GeocoderEngine()
 
         while not self.stop_event.is_set():
-
             try:
                 lat_long = engine.get_user_lat_long()
 
                 if lat_long is not None:
                     latitude, longitude = lat_long
-
-                    # GeoJSON coordinate order: longitude, latitude
-                    self.walk_coords.append([
-                        longitude,
-                        latitude
-                    ])
+                    self.walk_coords.append([longitude, latitude])
 
                     logging.info(
                         "GPS location collected: %s, %s",
@@ -398,12 +375,9 @@ class TrashTrackApp(MDApp):
             except Exception as error:
                 logging.error("GPS collection error: %s", error)
 
-            # Collect another location after 5 seconds
             self.stop_event.wait(LOCATION_ENGINE_DELAY_SECONDS)
 
-    # STOP TRACKING
     def stop_tracking(self) -> None:
-
         self.tracking = False
         self.stop_event.set()
 
@@ -411,14 +385,12 @@ class TrashTrackApp(MDApp):
             "Walk ended! Enter the weight you collected."
         )
 
-        # Wait for GPS thread to finish before opening popup
         Thread(
             target=self.wait_for_gps,
             daemon=True
         ).start()
 
     def wait_for_gps(self) -> None:
-
         if self.gps_thread:
             self.gps_thread.join()
 
@@ -426,15 +398,12 @@ class TrashTrackApp(MDApp):
             lambda dt: self.show_weight_popup()
         )
 
-    # WEIGHT INPUT POPUP
     def show_weight_popup(self) -> None:
         self.weight_popup = WalkWeightPopup()
         self.weight_input = self.weight_popup.ids.weight_input
         self.weight_popup.open()
 
-    # VALIDATE AND SAVE WEIGHT
     def save_walk(self) -> None:
-
         weight_text = self.weight_input.text.strip()
 
         if not weight_text:
@@ -465,26 +434,24 @@ class TrashTrackApp(MDApp):
 
         self.weight_popup.dismiss()
 
-        # Upload walk in background
         Thread(
             target=self.upload_walk,
             args=(weight,),
             daemon=True
         ).start()
 
-    # UPLOAD WALK TO FASTAPI
     def upload_walk(self, weight: float) -> None:
-
         walk_data = {
-            "walk_creator_id": str(TESTING_USER_ID_BOB),
             "walk_coords": self.walk_coords,
             "walk_weight_oz": weight
         }
 
         try:
+            headers = self.get_auth_headers()
             response = requests.post(
                 f"{API_URL}/walks",
                 json=walk_data,
+                headers=headers,
                 timeout=15
             )
 
@@ -499,19 +466,16 @@ class TrashTrackApp(MDApp):
             )
 
         except requests.RequestException as error:
-
             logging.error("Walk upload error: %s", error)
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
-                    "Unable to save walk. Check FastAPI connection."
+                    "Unable to save walk. Check FastAPI connection or token."
                 )
             )
 
-
     def update_main_label(self, message) -> None:
         app_grid = self.sm.get_screen("main").children[0]
-
         app_grid.ids.main_label.text = message
 
 

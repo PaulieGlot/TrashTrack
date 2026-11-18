@@ -20,3 +20,37 @@
             Button:
                 text: "No"
                 on_release: root.dismiss()
+
+<WalkWeightPopup>:
+    title: "Walk Completed"
+    size_hint: 0.8, 0.5
+    auto_dismiss: False
+
+    BoxLayout:
+        orientation: "vertical"
+        padding: 15
+        spacing: 10
+
+        Label:
+            text: "How much trash did you collect?"
+
+        TextInput:
+            id: weight_input
+            hint_text: "Enter weight in ounces"
+            multiline: False
+            input_filter: "float"
+            size_hint_y: None
+            height: 45
+
+        Label:
+            id: weight_error
+            text: ""
+            color: 1, 0.3, 0.3, 1
+            size_hint_y: None
+            height: 30
+
+        Button:
+            text: "Save Walk"
+            size_hint_y: None
+            height: 45
+            on_release: app.save_walk()

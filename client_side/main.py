@@ -204,6 +204,9 @@ class UserScreen(Screen):
         else:
             self.ids.login_message.text = "Incorrect username or password."
 
+class WalkWeightPopup(Popup):
+    pass
+
 class TrashTrackApp(MDApp):
     """the root application class."""
 
@@ -425,45 +428,8 @@ class TrashTrackApp(MDApp):
 
     # WEIGHT INPUT POPUP
     def show_weight_popup(self) -> None:
-
-        layout = BoxLayout(
-            orientation="vertical",
-            padding=15,
-            spacing=10
-        )
-
-        layout.add_widget(
-            Label(text="How much trash did you collect?")
-        )
-
-        self.weight_input = TextInput(
-            hint_text="Enter weight in ounces",
-            multiline=False,
-            input_filter="float",
-            size_hint_y=None,
-            height=45
-        )
-
-        layout.add_widget(self.weight_input)
-
-        save_button = Button(
-            text="Save Walk",
-            size_hint_y=None,
-            height=45
-        )
-
-        save_button.bind(
-            on_release=lambda instance: self.save_walk()
-        )
-
-        layout.add_widget(save_button)
-
-        self.weight_popup = Popup(
-            title="Walk Completed",
-            content=layout,
-            size_hint=(0.8, 0.5)
-        )
-
+        self.weight_popup = WalkWeightPopup()
+        self.weight_input = self.weight_popup.ids.weight_input
         self.weight_popup.open()
 
     # VALIDATE AND SAVE WEIGHT
@@ -472,20 +438,22 @@ class TrashTrackApp(MDApp):
         weight_text = self.weight_input.text.strip()
 
         if not weight_text:
-            self.update_main_label("Please enter a weight.")
+            self.weight_popup.ids.weight_error.text = "Please enter a weight."
             return
 
         try:
             weight = float(weight_text)
 
             if weight <= 0:
-                self.update_main_label(
+                self.weight_popup.ids.weight_error.text = (
                     "Weight must be greater than zero."
                 )
                 return
 
         except ValueError:
-            self.update_main_label("Please enter a valid weight.")
+            self.weight_popup.ids.weight_error.text = (
+                "Please enter a valid weight."
+            )
             return
 
         if not self.walk_coords:

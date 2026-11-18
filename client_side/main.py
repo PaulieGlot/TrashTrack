@@ -1,5 +1,6 @@
 import os
 import sys
+import json
 from pathlib import Path
 import logging
 
@@ -27,8 +28,6 @@ from threading import Thread, Event
 from io import BytesIO
 
 from client_side.utils.geocoder_engine import GeocoderEngine
-
-import logging
 
 load_dotenv()
 
@@ -203,7 +202,7 @@ class UserScreen(Screen):
             token = data.get("access_token")
 
             app_instance = MDApp.get_running_app()
-            app_instance.auth_token = token
+            app_instance.save_token(token)
 
             Clock.schedule_once(lambda dt: self.on_login_success())
 
@@ -236,10 +235,68 @@ class TrashTrackApp(MDApp):
         self.weight_popup = None
         self.weight_input = None
 
+    # FIXME: this is really not a good way to store client's auth token. we can try and do better in future but for now we need it to work.
+    # main issue with this - we simply store auth token in plain json file, which can be stolen or abused.
+    # mobile deployment env will have a "keyring" utility that lets us handle auth tokens securely.
+
+    def get_token_file_path(self) -> Path:
+        data_dir = Path(self.user_data_dir)
+        data_dir.mkdir(parents=True, exist_ok=True)
+        return data_dir / "session.json"
+
+    def load_saved_token(self) -> None:
+        token_file = self.get_token_file_path()
+        if token_file.exists():
+            try:
+                with open(token_file, "r") as f:
+                    data = json.load(f)
+                    self.auth_token = data.get("access_token")
+                    logging.info("Loaded saved session token successfully.")
+            except Exception as e:
+                logging.error("Failed to load saved token: %s", e)
+                self.auth_token = None
+
+    def save_token(self, token: str) -> None:
+        self.auth_token = token
+        token_file = self.get_token_file_path()
+        try:
+            with open(token_file, "w") as f:
+                json.dump({"access_token": token}, f)
+                logging.info("Session token saved successfully.")
+        except Exception as e:
+            logging.error("Failed to save token: %s", e)
+
+    def clear_token(self) -> None:
+        """Clears the token and deletes saved session file."""
+        self.auth_token = None
+        token_file = self.get_token_file_path()
+        if token_file.exists():
+            try:
+                token_file.unlink()
+            except Exception as e:
+                logging.error("Failed to delete token file: %s", e)
+
     def get_auth_headers(self) -> dict:
         if self.auth_token:
             return {"Authorization": f"Bearer {self.auth_token}"}
         return {}
+
+    def on_start(self) -> None:
+        self.load_saved_token()
+        if self.auth_token:
+            Thread(target=self.verify_existing_token, daemon=True).start()
+
+    def verify_existing_token(self) -> None:
+        try:
+            headers = self.get_auth_headers()
+            response = requests.get(f"{API_URL}/users/me", headers=headers, timeout=5)
+            if response.status_code == 200:
+                Clock.schedule_once(lambda dt: setattr(self.sm, 'current', 'main'))
+            else:
+                self.clear_token()
+        except Exception:
+            # Offline or server unreachable, maintain state gracefully
+            pass
 
     def build(self) -> ScreenManager:
         self.sm = ScreenManager()
@@ -284,6 +341,10 @@ class TrashTrackApp(MDApp):
         self.sm.current = "high_level_rpt"
 
     def btn_userlogin(self) -> None:
+        self.sm.current = "user_login"
+
+    def btn_logout(self) -> None:
+        self.clear_token()
         self.sm.current = "user_login"
 
     def btn_download_geojson(self) -> None:

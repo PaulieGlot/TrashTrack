@@ -397,25 +397,35 @@ class TrashTrackApp(MDApp):
             )
 
     def btn_start(self) -> None:
+
         if not self.auth_token:
-            self.update_main_label("You must log in before tracking a walk.")
+            self.update_main_label(
+                "You must log in before tracking a walk."
+            )
             return
 
         if self.tracking:
             self.stop_tracking()
             return
 
+        # Start tracking
         self.tracking = True
         self.walk_coords = []
         self.stop_event = Event()
 
-        self.update_main_label("Tracking started! Collecting GPS locations...")
+        self.update_main_label(
+            "Tracking started! Collecting GPS locations..."
+        )
 
         self.gps_thread = Thread(
             target=self.capture_locations,
             daemon=True
         )
         self.gps_thread.start()
+
+        app_grid = self.sm.get_screen("main").children[0]
+        app_grid.ids.start_tracking.text = "End Tracking"
+        
 
     def capture_locations(self) -> None:
         engine = GeocoderEngine()
@@ -440,12 +450,16 @@ class TrashTrackApp(MDApp):
             self.stop_event.wait(LOCATION_ENGINE_DELAY_SECONDS)
 
     def stop_tracking(self) -> None:
+
         self.tracking = False
         self.stop_event.set()
 
         self.update_main_label(
             "Walk ended! Enter the weight you collected."
         )
+
+        app_grid = self.sm.get_screen("main").children[0]
+        app_grid.ids.start_tracking.text = "Start Tracking!"
 
         Thread(
             target=self.wait_for_gps,

@@ -225,3 +225,4 @@ __marimo__/
 
 # Release files
 bin
+git_graph.sh

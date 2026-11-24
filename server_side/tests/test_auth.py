@@ -2,7 +2,7 @@ from uuid import UUID, uuid4
 import jwt
 import pytest
 
-from server_side.auth import (
+from auth import (
     ALGORITHM,
     SECRET_KEY,
     create_access_token,

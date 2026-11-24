@@ -29,7 +29,7 @@ from io import BytesIO
 
 from utils.geocoder_engine import GeocoderEngine
 
-load_dotenv(".env")
+load_dotenv("config.env")
 
 # find mongodb uri in .env file, if not found, use test database for pytest
 MONGO_URI = os.getenv("MONGO_URI")

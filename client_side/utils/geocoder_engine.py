@@ -4,7 +4,7 @@ import logging
 from dotenv import load_dotenv
 from utils.location_engine import LocationEngineABC
 
-load_dotenv()
+load_dotenv("config.env")
 
 
 class GeocoderEngine(LocationEngineABC):

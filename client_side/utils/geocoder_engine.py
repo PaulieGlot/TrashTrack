@@ -2,7 +2,7 @@ import os
 import requests
 import logging
 from dotenv import load_dotenv
-from client_side.utils.location_engine import LocationEngineABC
+from utils.location_engine import LocationEngineABC
 
 load_dotenv()
 

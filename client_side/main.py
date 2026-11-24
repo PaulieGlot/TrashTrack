@@ -27,7 +27,7 @@ import requests
 from threading import Thread, Event
 from io import BytesIO
 
-from client_side.utils.geocoder_engine import GeocoderEngine
+from utils.geocoder_engine import GeocoderEngine
 
 load_dotenv()
 

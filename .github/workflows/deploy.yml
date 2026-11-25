@@ -1,0 +1,54 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out TrashTrack
+        uses: actions/checkout@v4
+
+      - name: Check out Kivinator build tools
+        uses: actions/checkout@v4
+        with:
+          repository: PaulieGlot/kivinator
+          ref: main
+          path: kivinator
+          token: ${{ secrets.KIVINATOR_READ_TOKEN }}
+
+      - name: Verify Buildozer configuration
+        run: test -f buildozer.spec
+
+      - name: Cache Buildozer SDK and NDK
+        uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: ${{ runner.os }}-buildozer-${{ hashFiles('buildozer.spec', 'kivinator/Dockerfile.buildozer') }}
+          restore-keys: |
+            ${{ runner.os }}-buildozer-
+
+      - name: Build pinned Kivinator Docker image
+        env:
+          DOCKERFILE_PATH: ${{ github.workspace }}/kivinator/Dockerfile.buildozer
+        run: bash kivinator/scripts/setup_kivy_docker.sh
+
+      - name: Build Android APK
+        run: bash kivinator/scripts/build.sh
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trashtrack-android-apk
+          path: bin/*.apk
+          if-no-files-found: error

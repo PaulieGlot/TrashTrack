@@ -1,5 +1,4 @@
 import os
-import sys
 import json
 from pathlib import Path
 import logging
@@ -21,29 +20,26 @@ from kivy.lang import Builder
 from kivy.uix.label import Label
 from kivy.clock import Clock
 from kivy.core.image import Image as CoreImage
+from kivy.utils import platform
 
 from dotenv import load_dotenv
+import certifi
 import requests
 from threading import Thread, Event
 from io import BytesIO
 
 from utils.geocoder_engine import GeocoderEngine
 
-load_dotenv("config.env")
-
-# find mongodb uri in .env file, if not found, use test database for pytest
-MONGO_URI = os.getenv("MONGO_URI")
-if not MONGO_URI:
-    if "pytest" in sys.modules:
-        MONGO_URI = "mongodb://localhost:27017/test_db"
-    else:
-        raise ValueError("MONGO_URI is missing from .env")
-
-# where the API is running, default to localhost if not specified in .env
-API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
-
-# loading and building the Kivy UI files
 BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / "config.env")
+
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")
+REQUEST_TIMEOUT = 60
+
+http_session = requests.Session()
+http_session.verify = certifi.where()
+
+# Loading and building the Kivy UI files
 KV_DIR = BASE_DIR / "kv"
 KV_FILES = [
     "trashtrack.kv",
@@ -94,10 +90,10 @@ class LowLevelReportScreen(Screen):
             app_instance = MDApp.get_running_app()
             headers = app_instance.get_auth_headers()
 
-            response = requests.get(
+            response = http_session.get(
                 f"{API_URL}/plot",
                 headers=headers,
-                timeout=15
+                timeout=REQUEST_TIMEOUT
             )
 
             response.raise_for_status()
@@ -138,10 +134,10 @@ class LowLevelReportScreen(Screen):
             app_instance = MDApp.get_running_app()
             headers = app_instance.get_auth_headers()
 
-            response = requests.get(
+            response = http_session.get(
                 f"{API_URL}/users/me",
                 headers=headers,
-                timeout=15
+                timeout=REQUEST_TIMEOUT
             )
 
             response.raise_for_status()
@@ -183,6 +179,8 @@ class UserScreen(Screen):
             self.ids.login_message.text = "Please enter your password."
             return
 
+        self.ids.login_message.text = "Signing in..."
+
         Thread(
             target=self.authenticate_user,
             args=(username, password),
@@ -191,10 +189,10 @@ class UserScreen(Screen):
 
     def authenticate_user(self, username, password) -> None:
         try:
-            response = requests.post(
+            response = http_session.post(
                 f"{API_URL}/login",
                 data={"username": username, "password": password},
-                timeout=15
+                timeout=REQUEST_TIMEOUT
             )
 
             response.raise_for_status()
@@ -289,10 +287,14 @@ class TrashTrackApp(MDApp):
     def verify_existing_token(self) -> None:
         try:
             headers = self.get_auth_headers()
-            response = requests.get(f"{API_URL}/users/me", headers=headers, timeout=5)
+            response = http_session.get(
+                f"{API_URL}/users/me",
+                headers=headers,
+                timeout=REQUEST_TIMEOUT
+            )
             if response.status_code == 200:
                 Clock.schedule_once(lambda dt: setattr(self.sm, 'current', 'main'))
-            else:
+            elif response.status_code == 401:
                 self.clear_token()
         except Exception:
             # Offline or server unreachable, maintain state gracefully
@@ -348,6 +350,7 @@ class TrashTrackApp(MDApp):
         self.sm.current = "user_login"
 
     def btn_download_geojson(self) -> None:
+        self.update_main_label("Downloading GeoJSON...")
         Thread(
             target=self.download_geojson,
             daemon=True
@@ -355,14 +358,18 @@ class TrashTrackApp(MDApp):
 
     def download_geojson(self) -> None:
         try:
-            response = requests.get(
+            response = http_session.get(
                 f"{API_URL}/geojson",
-                timeout=30
+                timeout=REQUEST_TIMEOUT
             )
 
             response.raise_for_status()
 
-            download_path = Path.home() / "Downloads"
+            if platform == "android":
+                from android.storage import primary_external_storage_path
+                download_path = Path(primary_external_storage_path()) / "Download"
+            else:
+                download_path = Path.home() / "Downloads"
 
             download_path.mkdir(
                 parents=True,
@@ -495,6 +502,7 @@ class TrashTrackApp(MDApp):
             return
 
         self.weight_popup.dismiss()
+        self.update_main_label("Saving walk...")
 
         Thread(
             target=self.upload_walk,
@@ -510,11 +518,11 @@ class TrashTrackApp(MDApp):
 
         try:
             headers = self.get_auth_headers()
-            response = requests.post(
+            response = http_session.post(
                 f"{API_URL}/walks",
                 json=walk_data,
                 headers=headers,
-                timeout=15
+                timeout=REQUEST_TIMEOUT
             )
 
             response.raise_for_status()

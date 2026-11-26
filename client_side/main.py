@@ -6,11 +6,6 @@ import logging
 os.environ.setdefault("KIVY_NO_ARGS", "1")
 os.environ.setdefault("KIVY_WINDOW", "sdl2")
 
-from kivy.config import Config
-Config.set("input", "mtdev", "disable")
-Config.set("input", "hidinput", "disable")
-Config.set("input", "mouse", "mouse,disable_on_activity")
-
 from kivymd.app import MDApp
 
 from kivy.uix.gridlayout import GridLayout
@@ -33,7 +28,7 @@ from utils.geocoder_engine import GeocoderEngine
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / "config.env")
 
-API_URL = os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")
+API_URL = os.getenv("API_URL", "https://trashtrack-ro1h.onrender.com").rstrip("/")
 REQUEST_TIMEOUT = 60
 
 http_session = requests.Session()

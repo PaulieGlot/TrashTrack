@@ -34,15 +34,15 @@ def mock_app():
 #       assert mock_app.app_grid.ids.main_label.text == expected_text
 
 
-#@patch("main.GeocoderEngine")
-#def test_btn_start_location_unavailable(mock_engine_cls, mock_app):
-#    """ensure the label correctly updates when geolocation returns None"""
-#    mock_engine_inst = MagicMock()
-#    mock_engine_inst.get_user_lat_long.return_value = None
-#    mock_engine_cls.return_value = mock_engine_inst
-#
-#    mock_app.btn_start()
-#    assert mock_app.app_grid.ids.main_label.text == "Location unavailable"
+#   @patch("main.GeocoderEngine")
+#   def test_btn_start_location_unavailable(mock_engine_cls, mock_app):
+#       """ensure the label correctly updates when geolocation returns None"""
+#       mock_engine_inst = MagicMock()
+#       mock_engine_inst.get_user_lat_long.return_value = None
+#       mock_engine_cls.return_value = mock_engine_inst
+#   
+#       mock_app.btn_start()
+#       assert mock_app.app_grid.ids.main_label.text == "Location unavailable"
 
 
 @patch('client_side.main.ExitPopup')

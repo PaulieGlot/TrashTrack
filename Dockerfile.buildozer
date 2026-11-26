@@ -1,0 +1,58 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+# install system packages required for Android SDK/NDK and python-for-android
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    ccache \
+    cmake \
+    git \
+    libffi-dev \
+    libltdl-dev \
+    libncurses5-dev \
+    libncursesw5-dev \
+    libssl-dev \
+    libtinfo5 \
+    libtool \
+    openjdk-17-jdk \
+    pkg-config \
+    python3.10 \
+    python3.10-dev \
+    python3.10-venv \
+    python3-pip \
+    unzip \
+    zip \
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# create matching user & directory structure so buildozer paths stay consistent
+RUN useradd -m -u 1000 user
+USER user
+WORKDIR /home/user/hostcwd
+
+# set up isolated python venv with pinned build & p4a dependencies
+RUN python3.10 -m venv /home/user/.venv
+ENV VIRTUAL_ENV="/home/user/.venv"
+ENV PATH="$VIRTUAL_ENV/bin:$PATH"
+
+RUN pip install --no-cache-dir --upgrade pip==24.0 && \
+    pip install --no-cache-dir \
+    buildozer==1.5.0 \
+    cython==0.29.36 \
+    appdirs \
+    "colorama>=0.3.3" \
+    jinja2 \
+    "sh>=2,<3.0" \
+    meson \
+    ninja \
+    build \
+    toml \
+    packaging \
+    setuptools \
+    "wheel~=0.43.0" && \
+    chmod 0755 /home/user/.venv/bin/buildozer
+
+# invoke buildozer through python so launcher-script permissions cannot break the build.
+ENTRYPOINT ["/home/user/.venv/bin/python3.10", "-m", "buildozer"]

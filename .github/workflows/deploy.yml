@@ -2,49 +2,31 @@ name: Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
-  build:
+  build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
 
     steps:
       - name: Check out TrashTrack
         uses: actions/checkout@v4
 
-      - name: Check out Kivinator build tools
-        uses: actions/checkout@v4
-        with:
-          repository: PaulieGlot/kivinator
-          ref: main
-          path: kivinator
-          token: ${{ secrets.KIVINATOR_READ_TOKEN }}
-
-      - name: Verify Buildozer configuration
-        run: test -f buildozer.spec
-
-      - name: Cache Buildozer SDK and NDK
+      - name: Cache Buildozer directory
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: ${{ runner.os }}-buildozer-${{ hashFiles('buildozer.spec', 'kivinator/Dockerfile.buildozer') }}
+          key: buildozer-${{ hashFiles('buildozer.spec', 'client_side/requirements.txt') }}
           restore-keys: |
-            ${{ runner.os }}-buildozer-
+            buildozer-
 
-      - name: Build pinned Kivinator Docker image
-        env:
-          DOCKERFILE_PATH: ${{ github.workspace }}/kivinator/Dockerfile.buildozer
-        run: bash kivinator/scripts/setup_kivy_docker.sh
-
-      - name: Build Android APK
-        run: bash kivinator/scripts/build.sh
+      - name: Build APK
+        run: |
+          chmod +x build.sh
+          ./build.sh android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

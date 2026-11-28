@@ -42,6 +42,7 @@ KV_FILES = [
     "high_level_rpt.kv",
     "low_level_rpt.kv",
     "user_login.kv",
+    "create_account.kv",
 ]
 for file in KV_FILES:
     Builder.load_file(str(KV_DIR / file))
@@ -158,6 +159,7 @@ class LowLevelReportScreen(Screen):
 
 class UserScreen(Screen):
 
+
     def check_login(self) -> None:
         username = self.ids.username_input.text.strip()
         password = self.ids.password_input.text
@@ -181,6 +183,9 @@ class UserScreen(Screen):
             args=(username, password),
             daemon=True
         ).start()
+
+    def open_create_account(self):
+        self.manager.current = "create_account"
 
     def authenticate_user(self, username, password) -> None:
         try:
@@ -210,10 +215,91 @@ class UserScreen(Screen):
     def on_login_failure(self, message) -> None:
         self.ids.login_message.text = message
 
+class CreateAccountScreen(Screen):
+
+    def register_user(self):
+        username = self.ids.new_username.text.strip()
+        password = self.ids.new_password.text
+        confirm_password = self.ids.confirm_password.text
+
+        if not username:
+            self.ids.registration_message.text = "Please enter a username."
+            return
+
+        if len(username) > 30:
+            self.ids.registration_message.text = "Username must be 30 characters or fewer."
+            return
+
+        if not password:
+            self.ids.registration_message.text = "Please enter a password."
+            return
+
+        if len(password) < 8:
+            self.ids.registration_message.text = "Password must be at least 8 characters."
+            return
+
+        if len(password) > 128:
+            self.ids.registration_message.text = "Password must be 128 characters or fewer."
+            return
+
+        if not confirm_password:
+            self.ids.registration_message.text = "Please confirm your password."
+            return
+
+        if password != confirm_password:
+            self.ids.registration_message.text = "Passwords do not match."
+            return
+
+        self.ids.registration_message.text = "Creating your account..."
+
+        Thread(
+            target=self.create_account,
+            args=(username, password),
+            daemon=True
+        ).start()
+
+    def create_account(self, username, password):
+        try:
+            response = http_session.post(
+                f"{API_URL}/users",
+                json={
+                    "user_name": username,
+                    "password": password
+                },
+                timeout=REQUEST_TIMEOUT
+            )
+
+            response.raise_for_status()
+
+            Clock.schedule_once(
+                lambda dt: self.on_registration_success()
+            )
+
+        except requests.RequestException as error:
+            logging.error("Registration request failed: %s", error)
+
+        if (
+            error.response is not None
+            and error.response.status_code == 409
+        ):
+            message = "That username is already taken."
+        else:
+            message = "Unable to create account. Please try again."
+
+        Clock.schedule_once(
+            lambda dt, msg=message: self.on_registration_failure(msg)
+        )
+
+    def on_registration_success(self):
+        self.ids.registration_message.text = "Account created successfully!"
+        self.ids.new_password.text = ""
+        self.ids.confirm_password.text = ""
+
+    def on_registration_failure(self, message):
+        self.ids.registration_message.text = message
 
 class WalkWeightPopup(Popup):
     pass
-
 
 class TrashTrackApp(MDApp):
     """the root application class."""
@@ -314,6 +400,10 @@ class TrashTrackApp(MDApp):
         # User screen
         user_screen = UserScreen(name="user_login")
         self.sm.add_widget(user_screen)
+
+        # Create Account screen
+        create_account_screen = CreateAccountScreen(name="create_account")
+        self.sm.add_widget(create_account_screen)
 
         return self.sm
 

@@ -32,7 +32,13 @@
         size_hint_x: 1
 
     MDIconButton:
-        id: exit
+        id: logout
         icon: "logout"
+        on_release: app.btn_logout()
+        size_hint_x: 1
+
+    MDIconButton:
+        id: exit
+        icon: "close"
         on_release: app.btn_exit()
         size_hint_x: 1

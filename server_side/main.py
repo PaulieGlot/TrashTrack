@@ -1,8 +1,10 @@
-
+from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, status, Response, Depends
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.encoders import jsonable_encoder
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from db.schema import (
     UserCreate,
     UserInDB,
@@ -46,7 +48,8 @@ import logging
 #####################################################
 #                  DATABASE LIFESPAN                #
 #####################################################
-
+BASE_DIR = Path(__file__).resolve().parent
+HTML_DIR = BASE_DIR / "html"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await connect_to_database()
@@ -60,12 +63,11 @@ api_instance = FastAPI(lifespan=lifespan)
 #####################################################
 #                       ROOT                        #
 #####################################################
+api_instance.mount("/static", StaticFiles(directory=HTML_DIR), name="static")
 
 @api_instance.get('/', status_code=status.HTTP_200_OK)
 async def read_root():
-    return {
-        "message": "Hello, FastAPI!"
-    }
+    return FileResponse(HTML_DIR / "home.html")
 
 
 #####################################################

@@ -7,7 +7,7 @@
         spacing: 10
 
         Label:
-            text: "Welcome to TraskTrack"
+            text: "Welcome to TrashTrack"
             font_size: 28
             bold: True
             size_hint_y: None
@@ -47,6 +47,17 @@
             height: 50
             on_release: root.check_login()
 
-        Widget:
+        Button:
+            text: "Create Account"
+            size_hint_y: None
+            height: 50
+            on_release: root.open_create_account()
+
+        
+        Button:
+            text: "Log out"
+            size_hint_y: None
+            height: 50
+            on_release: app.btn_logout()
 
         NavBar:

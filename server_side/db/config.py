@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from pymongo import AsyncMongoClient
 import logging
 
-load_dotenv()
+load_dotenv("config.env")
 
 mongo_uri = os.getenv("MONGO_URI")
 db_name = os.getenv("DB_NAME", "TrashTrack")

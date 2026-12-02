@@ -1,4 +1,2 @@
 kivy
 kivymd
-geocoder
-geojson

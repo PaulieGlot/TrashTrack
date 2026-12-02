@@ -552,6 +552,7 @@ class TrashTrackApp(MDApp):
 
         app_grid = self.sm.get_screen("main").children[0]
         app_grid.ids.start_tracking.text = "Start Tracking!"
+    
 
         Thread(
             target=self.wait_for_gps,

@@ -1,9 +1,10 @@
 from utils.location_engine import LocationEngineABC                        # type: ignore
 from kivy.clock import mainthread                                          # Required for safe UI updates
 from plyer import gps
+import logging
 
 class GpsEngine(LocationEngineABC):
-    """A hardware-driven location engine built around the Android GPS API."""
+    """hardware-driven location engine built around android GPS API."""
 
     def __init__(self):
         self._lat: float | None = None
@@ -17,7 +18,7 @@ class GpsEngine(LocationEngineABC):
             gps.start(minTime=1000, minDistance=1)
             self._gps_active = True
         except NotImplementedError:
-            print("[GpsEngine] Error: GPS hardware APIs are unavailable on this platform.")
+            logging.error("[GpsEngine] Error: GPS hardware APIs are unavailable on this platform.")
 
     @mainthread
     def _on_location(self, **kwargs) -> None:
@@ -40,3 +41,4 @@ class GpsEngine(LocationEngineABC):
             except NotImplementedError:
                 pass
             self._gps_active = False
+

@@ -82,6 +82,9 @@ class LowLevelReportScreen(Screen):
         ).start()
 
     def fetch_plot(self) -> None:
+        """
+        raises: HTTPError
+        """
         try:
             app_instance = MDApp.get_running_app()
             headers = app_instance.get_auth_headers()
@@ -126,6 +129,9 @@ class LowLevelReportScreen(Screen):
         ).start()
 
     def fetch_username(self) -> None:
+        """
+        raises: HTTPError
+        """
         try:
             app_instance = MDApp.get_running_app()
             headers = app_instance.get_auth_headers()
@@ -188,6 +194,9 @@ class UserScreen(Screen):
         self.manager.current = "create_account"
 
     def authenticate_user(self, username, password) -> None:
+        """
+        raises: HTTPError
+        """
         try:
             response = http_session.post(
                 f"{API_URL}/login",
@@ -259,6 +268,9 @@ class CreateAccountScreen(Screen):
         ).start()
 
     def create_account(self, username, password) -> None:
+        """
+        raises: HTTPError
+        """
         try:
             response = http_session.post(
                 f"{API_URL}/users",
@@ -442,6 +454,9 @@ class TrashTrackApp(MDApp):
         ).start()
 
     def download_geojson(self) -> None:
+        """
+        raises: HTTPError
+        """
         try:
             response = http_session.get(
                 f"{API_URL}/geojson",
@@ -611,6 +626,11 @@ class TrashTrackApp(MDApp):
         ).start()
 
     def upload_walk(self, weight: float) -> None:
+        """
+        create and upload an entry for the last recorded walk.
+
+        raises: HTTPError
+        """
         walk_data = {
             "walk_coords": self.walk_coords,
             "walk_weight_oz": weight
@@ -645,6 +665,7 @@ class TrashTrackApp(MDApp):
             )
 
     def update_main_label(self, message) -> None:
+        """write a message to the main label."""
         app_grid = self.sm.get_screen("main").children[0]
         app_grid.ids.main_label.text = message
 

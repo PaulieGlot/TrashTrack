@@ -3,10 +3,11 @@ from kivy.clock import mainthread                                          # Req
 from plyer import gps
 import logging
 
-class GpsEngine(LocationEngineABC):
-    """hardware-driven location engine built around android GPS API."""
 
-    def __init__(self):
+class GpsEngine(LocationEngineABC):
+    """hardware-driven location engine built around Android GPS API."""
+
+    def __init__(self) -> None:
         self._lat: float | None = None
         self._lon: float | None = None
         self._gps_active: bool = False
@@ -22,7 +23,7 @@ class GpsEngine(LocationEngineABC):
 
     @mainthread
     def _on_location(self, **kwargs) -> None:
-        """asynchronous callback executed by plyer when coordinates shift."""
+        """asynchronous callback executed by Plyer when coordinates shift."""
         self._lat = kwargs.get("lat")
         self._lon = kwargs.get("lon")
 
@@ -30,15 +31,20 @@ class GpsEngine(LocationEngineABC):
         pass
 
     def get_user_lat_long(self) -> tuple[float, float] | None:
+        """
+        find user's location from cached Android GPS updates.
+
+        returns: `(latitude, longitude)` tuple, or None
+        """
         if self._lat is not None and self._lon is not None:
             return self._lat, self._lon
         return None
 
     def stop_stream(self) -> None:
+        """stop active GPS hardware stream."""
         if self._gps_active:
             try:
                 gps.stop()
             except NotImplementedError:
                 pass
             self._gps_active = False
-

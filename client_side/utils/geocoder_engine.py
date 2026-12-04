@@ -11,7 +11,11 @@ class GeocoderEngine(LocationEngineABC):
     """a location engine built around direct requests to the IPinfo API."""
 
     def get_user_lat_long(self) -> tuple[float, float] | None:
-        """returns a tuple containing the user's latitude and longitude."""
+        """
+        find user's location through request to ipinfo.
+        
+        returns: `(latitude, longitude)` tuple, or None
+        """
         token = os.getenv("IPINFO_TOKEN")
         
         url = f"https://ipinfo.io/json"

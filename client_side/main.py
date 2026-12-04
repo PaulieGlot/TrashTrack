@@ -184,6 +184,10 @@ class UserScreen(Screen):
 
         self.ids.login_message.text = "Signing in..."
 
+        self.try_auth(username, password)
+
+    def try_auth(self, username, password):
+        """fire up a thread for self.authenticate_user(), so that it does not disturb UI functionality."""
         Thread(
             target=self.authenticate_user,
             args=(username, password),

@@ -184,7 +184,7 @@ class UserScreen(Screen):
             daemon=True
         ).start()
 
-    def open_create_account(self):
+    def open_create_account(self) -> None:
         self.manager.current = "create_account"
 
     def authenticate_user(self, username, password) -> None:
@@ -217,7 +217,7 @@ class UserScreen(Screen):
 
 class CreateAccountScreen(Screen):
 
-    def register_user(self):
+    def register_user(self) -> None:
         username = self.ids.new_username.text.strip()
         password = self.ids.new_password.text
         confirm_password = self.ids.confirm_password.text
@@ -258,7 +258,7 @@ class CreateAccountScreen(Screen):
             daemon=True
         ).start()
 
-    def create_account(self, username, password):
+    def create_account(self, username, password) -> None:
         try:
             response = http_session.post(
                 f"{API_URL}/users",
@@ -290,12 +290,12 @@ class CreateAccountScreen(Screen):
             lambda dt, msg=message: self.on_registration_failure(msg)
         )
 
-    def on_registration_success(self):
+    def on_registration_success(self) -> None:
         self.ids.registration_message.text = "Account created successfully!"
         self.ids.new_password.text = ""
         self.ids.confirm_password.text = ""
 
-    def on_registration_failure(self, message):
+    def on_registration_failure(self, message) -> None:
         self.ids.registration_message.text = message
 
 class WalkWeightPopup(Popup):
@@ -355,7 +355,7 @@ class TrashTrackApp(MDApp):
             except Exception as e:
                 logging.error("Failed to delete token file: %s", e)
 
-    def get_auth_headers(self) -> dict:
+    def get_auth_headers(self) -> dict[str, str]:
         if self.auth_token:
             return {"Authorization": f"Bearer {self.auth_token}"}
         return {}

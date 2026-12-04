@@ -35,7 +35,7 @@ class GeocoderEngine(LocationEngineABC):
             logging.error("IPinfo request error: %s", error)
             return None
         except (ValueError, KeyError) as error:
-            logging.error("Error parsing coordinate data: %s", error)
+            logging.error("[GeocoderEngine] Error parsing coordinate data: %s", error)
             return None
 
 

@@ -11,7 +11,11 @@ class GeocoderEngine(LocationEngineABC):
     """a location engine built around direct requests to the IPinfo API."""
 
     def get_user_lat_long(self) -> tuple[float, float] | None:
-        """returns a tuple containing the user's latitude and longitude."""
+        """
+        find user's location through request to ipinfo.
+        
+        returns: `(latitude, longitude)` tuple, or None
+        """
         token = os.getenv("IPINFO_TOKEN")
         
         url = f"https://ipinfo.io/json"
@@ -35,7 +39,7 @@ class GeocoderEngine(LocationEngineABC):
             logging.error("IPinfo request error: %s", error)
             return None
         except (ValueError, KeyError) as error:
-            logging.error("Error parsing coordinate data: %s", error)
+            logging.error("[GeocoderEngine] Error parsing coordinate data: %s", error)
             return None
 
 

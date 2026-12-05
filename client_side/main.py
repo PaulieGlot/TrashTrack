@@ -275,6 +275,8 @@ class CreateAccountScreen(Screen):
     """account creation screen."""
 
     def register_user(self) -> None:
+        """locally check account creation screen before making an API call."""
+
         username = self.ids.new_username.text.strip()
         password = self.ids.new_password.text
         confirm_password = self.ids.confirm_password.text
@@ -310,15 +312,25 @@ class CreateAccountScreen(Screen):
         self.ids.registration_message.text = "Creating your account..."
         self.try_create(username, password)
 
-    def try_create(username, password):
+    def try_create(username: str, password: str):
+        """
+        fire up a thread for self.create_account(), so that it does not disturb UI functionality.
+        
+        args: username(str), password(str)
+        """
+
         Thread(
             target=self.create_account,
             args=(username, password),
             daemon=True
         ).start()
 
-    def create_account(self, username, password) -> None:
+    def create_account(self, username: str, password: str) -> None:
         """
+        makes API call to create account
+
+        args: username(str), password(str)
+
         raises: HTTPError
         """
         try:
@@ -353,11 +365,17 @@ class CreateAccountScreen(Screen):
         )
 
     def on_registration_success(self) -> None:
+        """write success message and clear password fields."""
         self.ids.registration_message.text = "Account created successfully!"
         self.ids.new_password.text = ""
         self.ids.confirm_password.text = ""
 
-    def on_registration_failure(self, message) -> None:
+    def on_registration_failure(self, message: str) -> None:
+        """
+        write error message to account creation screen.
+        
+        args: message(str)
+        """
         self.ids.registration_message.text = message
 
 class WalkWeightPopup(Popup):
@@ -365,7 +383,7 @@ class WalkWeightPopup(Popup):
     pass
 
 class TrashTrackApp(MDApp):
-    """the root application class."""
+    """root application class."""
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)

@@ -1,0 +1,127 @@
+name: Build and Deploy Docs
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: "pip"
+
+      - name: Install system dependencies for Kivy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libsdl2-dev \
+            libsdl2-image-dev \
+            libsdl2-mixer-dev \
+            libsdl2-ttf-dev \
+            libgl1-mesa-dev \
+            libgles2-mesa-dev \
+            xvfb
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pdoc
+          # Install your project requirements so pdoc can import all modules
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f server_side/requirements.txt ]; then pip install -r server_side/requirements.txt; fi
+          if [ -f client_side/requirements.txt ]; then pip install -r client_side/requirements.txt; fi
+
+      - name: Generate Documentation
+        run: |
+          set -e
+          rm -rf docs/client docs/server
+          mkdir -p docs
+
+          echo "Building Server-Side Documentation..."
+          (
+              cd server_side
+              pdoc main.py auth.py db \
+                  --docformat google \
+                  --no-include-undocumented \
+                  -o ../docs/server
+          )
+
+          echo "Building Client-Side Documentation..."
+          (
+              cd client_side
+              # xvfb-run provides a virtual display so Kivy doesn't crash on headless Linux
+              KIVY_NO_ARGS=1 KIVY_NO_CONSOLELOG=1 xvfb-run -a python3 -c '
+          import os
+          import sys
+
+          os.environ["KIVY_NO_ARGS"] = "1"
+
+          import kivy.metrics
+          kivy.metrics.dpi2px = lambda value, ext: float(value)
+
+          from pdoc.__main__ import cli
+          sys.argv = [
+              "pdoc",
+              "main.py",
+              "utils",
+              "--docformat",
+              "google",
+              "--no-include-undocumented",
+              "-o",
+              "../docs/client"
+          ]
+          cli()
+          '
+          )
+
+          # Optional: Create a root index.html to link to both Server and Client docs
+          cat << 'EOF' > docs/index.html
+          <!DOCTYPE html>
+          <html>
+          <head><title>Project Documentation</title></head>
+          <body>
+            <h1>Project Documentation</h1>
+            <ul>
+              <li><a href="./server/index.html">Server-Side Documentation</a></li>
+              <li><a href="./client/index.html">Client-Side Documentation</a></li>
+            </ul>
+          </body>
+          </html>
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./docs"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

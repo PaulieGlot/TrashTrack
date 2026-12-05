@@ -195,6 +195,7 @@ class UserScreen(Screen):
     """user login screen."""
 
     def check_login(self) -> None:
+        """locally check login screen before making an API call."""
         username = self.ids.username_input.text.strip()
         password = self.ids.password_input.text
 
@@ -214,8 +215,11 @@ class UserScreen(Screen):
 
         self.try_auth(username, password)
 
-    def try_auth(self, username, password):
-        """fire up a thread for self.authenticate_user(), so that it does not disturb UI functionality."""
+    def try_auth(self, username: str, password: str):
+        """fire up a thread for self.authenticate_user(), so that it does not disturb UI functionality.
+        
+        args: username(str), password(str)
+        """
         Thread(
             target=self.authenticate_user,
             args=(username, password),
@@ -223,10 +227,15 @@ class UserScreen(Screen):
         ).start()
 
     def open_create_account(self) -> None:
+        """switch to create_account screen."""
         self.manager.current = "create_account"
 
-    def authenticate_user(self, username, password) -> None:
+    def authenticate_user(self, username: str, password: str) -> None:
         """
+        make API call to authenticate user credentials.
+
+        args: username(str), password(str)
+
         raises: HTTPError
         """
         try:
@@ -250,10 +259,16 @@ class UserScreen(Screen):
             Clock.schedule_once(lambda dt: self.on_login_failure("Incorrect username/password or server offline."))
 
     def on_login_success(self) -> None:
+        """write success message and switch to main screen."""
         self.ids.login_message.text = "Login successful!"
         self.manager.current = "main"
 
-    def on_login_failure(self, message) -> None:
+    def on_login_failure(self, message: str) -> None:
+        """
+        write an error message to the login screen.
+
+        args: message(str)
+        """
         self.ids.login_message.text = message
 
 class CreateAccountScreen(Screen):

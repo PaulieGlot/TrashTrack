@@ -25,7 +25,12 @@ walks_collection = db["walks"]
 geojson_collection = db["geojson"]
 
 
-async def connect_to_database():
+async def connect_to_database() -> None:
+    """
+    open connection to database and ensure database integrity.
+
+    raises: ConnectionError    
+    """
     try:
         await client.admin.command("ping")
         logging.info("Connected successfully!")
@@ -57,5 +62,6 @@ async def connect_to_database():
         ) from e
 
 
-async def close_database_connection():
+async def close_database_connection() -> None:
+    """terminate connection to database."""
     await client.close()

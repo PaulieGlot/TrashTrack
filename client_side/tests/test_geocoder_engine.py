@@ -2,7 +2,7 @@ import pytest
 import requests
 from unittest.mock import MagicMock, patch
 from client_side.utils.geocoder_engine import GeocoderEngine
-
+from typing import Any
 
 @pytest.fixture
 def engine():
@@ -10,8 +10,12 @@ def engine():
     return GeocoderEngine()
 
 
-def test_get_user_lat_long_success_with_token(monkeypatch, engine):
-    """ensure method parses 'loc' string and appends API token when present"""
+def test_get_user_lat_long_success_with_token(monkeypatch, engine: GeocoderEngine):
+    """
+    ensure method parses 'loc' string and appends API token when present.
+
+    args: monkeypatch, engine
+    """
     monkeypatch.setenv("IPINFO_TOKEN", "test_token_123")
 
     mock_response = MagicMock()
@@ -25,8 +29,12 @@ def test_get_user_lat_long_success_with_token(monkeypatch, engine):
         mock_response.raise_for_status.assert_called_once()
 
 
-def test_get_user_lat_long_success_without_token(monkeypatch, engine):
-    """ensure method calls base URL when IPINFO_TOKEN is not set"""
+def test_get_user_lat_long_success_without_token(monkeypatch, engine: GeocoderEngine):
+    """
+    ensure method calls base URL when IPINFO_TOKEN is not set.
+
+    args: monkeypatch, engine
+    """
     monkeypatch.delenv("IPINFO_TOKEN", raising=False)
 
     mock_response = MagicMock()
@@ -39,8 +47,12 @@ def test_get_user_lat_long_success_without_token(monkeypatch, engine):
         mock_get.assert_called_once_with("https://ipinfo.io/json", timeout=10)
 
 
-def test_get_user_lat_long_missing_loc(monkeypatch, engine):
-    """ensure method returns None if 'loc' is missing or empty in JSON response"""
+def test_get_user_lat_long_missing_loc(monkeypatch, engine: GeocoderEngine):
+    """
+    ensure method returns None if 'loc' is missing or empty in JSON response.
+
+    args: monkeypatch, engine
+    """
     monkeypatch.delenv("IPINFO_TOKEN", raising=False)
 
     mock_response = MagicMock()
@@ -51,7 +63,7 @@ def test_get_user_lat_long_missing_loc(monkeypatch, engine):
         assert result is None
 
 
-def test_get_user_lat_long_request_exception(monkeypatch, engine):
+def test_get_user_lat_long_request_exception(monkeypatch, engine: GeocoderEngine):
     """ensure method returns None when network or HTTP error occurs"""
     monkeypatch.delenv("IPINFO_TOKEN", raising=False)
 
@@ -63,8 +75,12 @@ def test_get_user_lat_long_request_exception(monkeypatch, engine):
         assert result is None
 
 
-def test_get_user_lat_long_http_status_error(monkeypatch, engine):
-    """ensure method returns None when raise_for_status raises HTTPError"""
+def test_get_user_lat_long_http_status_error(monkeypatch, engine: GeocoderEngine):
+    """
+    ensure method returns None when raise_for_status raises HTTPError
+
+    args: monkeypatch, engine
+    """
     monkeypatch.delenv("IPINFO_TOKEN", raising=False)
 
     mock_response = MagicMock()
@@ -76,8 +92,12 @@ def test_get_user_lat_long_http_status_error(monkeypatch, engine):
 
 
 @pytest.mark.parametrize("bad_loc", ["41.8781", "not_a_float,-87.6298", "41.8781,-87.6298,100"])
-def test_get_user_lat_long_malformed_loc(monkeypatch, engine, bad_loc):
-    """ensure method returns None if 'loc' cannot be unpacked into two floats"""
+def test_get_user_lat_long_malformed_loc(monkeypatch, engine: GeocoderEngine, bad_loc: Any):
+    """
+    ensure method returns None if 'loc' cannot be unpacked into two floats
+
+    args: monkeypatch, engine, bad_loc
+    """
     monkeypatch.delenv("IPINFO_TOKEN", raising=False)
 
     mock_response = MagicMock()

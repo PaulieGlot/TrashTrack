@@ -52,7 +52,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install pdoc
           # Install your project requirements so pdoc can import all modules
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           if [ -f server_side/requirements.txt ]; then pip install -r server_side/requirements.txt; fi
           if [ -f client_side/requirements.txt ]; then pip install -r client_side/requirements.txt; fi
 

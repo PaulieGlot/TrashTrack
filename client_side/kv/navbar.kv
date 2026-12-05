@@ -1,35 +1,44 @@
-# this version of the navbar is as yet unreferenced but is included for compatibility with the future android production environment
-# please do not delete
+<NavButton@Button>:
+    size_hint_x: None
+    width: self.height
+    border: 0, 0, 0, 0
 
-
-<NavBar@BoxLayout>
+<NavBar@BoxLayout>:
     id: navbar
-    orientation: "horizontal"
-    padding: 20, 10
-    spacing: 0
-
-    Button:
+    orientation: 'horizontal'
+    padding: '20dp', '10dp'
+    spacing: '10dp'
+    size_hint_y: None
+    height: '60dp'
+    NavButton:
         id: login
-        background_normal: "assets/icons/login.png"
-        on_release: app.sm.current = "user_login"
+        background_normal: 'assets/icons/login.png'
+        on_release: app.sm.current = 'user_login'
 
-    Button:
+    Widget:
+
+    NavButton:
         id: low_level_rpt
-        background_normal: "assets/icons/low_level_rpt.png"
-        on_release: app.sm.current = "low_level_rpt"
-        
+        background_normal: 'assets/icons/low_level_rpt.png'
+        on_release: app.sm.current = 'low_level_rpt'
 
-    Button:
+    Widget:
+
+    NavButton:
         id: start
-        background_normal: "assets/icons/start.png"
-        on_release: app.sm.current = "main"
+        background_normal: 'assets/icons/start.png'
+        on_release: app.sm.current = 'main'
 
-    Button:
+    Widget:
+
+    NavButton:
         id: highlevelrpt
-        background_normal: "assets/icons/high_level_rpt.png"
-        on_release: app.sm.current = "high_level_rpt"
+        background_normal: 'assets/icons/high_level_rpt.png'
+        on_release: app.sm.current = 'high_level_rpt'
 
-    Button:
+    Widget:
+
+    NavButton:
         id: exit
-        background_normal: "assets/icons/exit.png"
+        background_normal: 'assets/icons/exit.png'
         on_release: app.btn_exit()

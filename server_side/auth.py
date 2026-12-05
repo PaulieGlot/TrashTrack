@@ -18,20 +18,50 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
 
 
 def hash_password(plain_password: str) -> str:
+    """
+    get hash of password.
+
+    args: plain_password(str)
+
+    return hashed_password(str)
+    """
     return password_hasher.hash(plain_password)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """
+    check if password matches hash.
+
+    args: plain_password(str), hashed_password(str)
+
+    returns: password_matches_hash(bool)
+    """
     return password_hasher.verify(plain_password, hashed_password)
 
 
 def create_access_token(user_id: UUID) -> str:
+    """
+    create session token for user.
+
+    args: user_id(UUID)
+
+    return: session_token(str)
+    """
     expire = datetime.now(timezone.utc) + timedelta(hours=ACCESS_TOKEN_EXPIRE_HOURS)
     payload = {"sub": str(user_id), "exp": expire}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
 async def get_current_user_id(token: str = Depends(oauth2_scheme)) -> UUID:
+    """
+    get user associated with session token.
+
+    args: token(str)
+
+    returns: user_id(UUID)
+
+    raises: HTTPException
+    """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",

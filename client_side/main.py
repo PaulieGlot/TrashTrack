@@ -76,6 +76,7 @@ class LowLevelReportScreen(Screen):
         self.load_plot()
 
     def load_plot(self) -> None:
+        """fire up a thread for self.fetch_plot(), so that it does not disturb UI functionality."""
         Thread(
             target=self.fetch_plot,
             daemon=True
@@ -123,6 +124,7 @@ class LowLevelReportScreen(Screen):
         logging.error("Graph error: %s", error)
 
     def load_username(self) -> None:
+        """fire up a thread for self.fetch_username(), so that it does not disturb UI functionality."""
         Thread(
             target=self.fetch_username,
             daemon=True
@@ -264,7 +266,9 @@ class CreateAccountScreen(Screen):
             return
 
         self.ids.registration_message.text = "Creating your account..."
+        self.try_create(username, password)
 
+    def try_create(username, password):
         Thread(
             target=self.create_account,
             args=(username, password),

@@ -45,6 +45,8 @@ jobs:
             libsdl2-ttf-dev \
             libgl1-mesa-dev \
             libgles2-mesa-dev \
+            libcairo2-dev \
+            pkg-config \
             xvfb
 
       - name: Install Python dependencies

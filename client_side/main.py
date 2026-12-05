@@ -51,26 +51,27 @@ LOCATION_ENGINE_DELAY_SECONDS = 30
 
 
 class AppGrid(GridLayout):
-    """the application content class."""
+    """application content class."""
     pass
 
 
 class ExitPopup(Popup):
-    """an exit confirmation popup."""
+    """exit confirmation popup."""
     pass
 
 
 class MainScreen(Screen):
-    """The main application screen."""
+    """main application screen."""
     pass
 
 
 class HighLevelReportScreen(Screen):
+    """screen presenting download option for high-level data."""
     pass
 
 
 class LowLevelReportScreen(Screen):
-
+    """screen presenting low-level reports on the user's own activity."""
     def on_enter(self) -> None:
         self.load_username()
         self.load_plot()
@@ -166,7 +167,7 @@ class LowLevelReportScreen(Screen):
 
 
 class UserScreen(Screen):
-
+    """user login screen."""
 
     def check_login(self) -> None:
         username = self.ids.username_input.text.strip()
@@ -231,6 +232,7 @@ class UserScreen(Screen):
         self.ids.login_message.text = message
 
 class CreateAccountScreen(Screen):
+    """account creation screen."""
 
     def register_user(self) -> None:
         username = self.ids.new_username.text.strip()
@@ -319,6 +321,7 @@ class CreateAccountScreen(Screen):
         self.ids.registration_message.text = message
 
 class WalkWeightPopup(Popup):
+    """popup for the user to enter the weight of collected trash."""
     pass
 
 class TrashTrackApp(MDApp):

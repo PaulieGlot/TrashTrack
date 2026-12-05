@@ -1,3 +1,4 @@
 kivy
 kivymd
 pycairo
+plyer

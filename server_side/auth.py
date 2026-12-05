@@ -23,7 +23,7 @@ def hash_password(plain_password: str) -> str:
 
     args: plain_password(str)
 
-    return hashed_password(str)
+    returns: hashed_password(str)
     """
     return password_hasher.hash(plain_password)
 

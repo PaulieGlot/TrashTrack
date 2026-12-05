@@ -16,6 +16,8 @@
 			Button:
     			id: start_tracking
     			text: "End Tracking" if app.tracking else "Start Tracking!"
+    			size_hint: 0.6, 0.25
+    			pos_hint: {"center_x": 0.5, "center_y": 0.5}
     			font_size: "26sp"
     			background_normal: ""
     			background_color: (0.7, 0.1, 0.1, 1) if app.tracking else (0.5, 0.5, 0.5, 1)

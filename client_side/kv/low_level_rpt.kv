@@ -9,6 +9,8 @@
         Label:
             id: title_label
             text: "Loading reports..."
+            size_hint_y: None
+            height: 40
 
         Image:
             id: graph_image
@@ -19,9 +21,13 @@
         Label:
             id: graph_status
             text: "Loading report..."
+            size_hint_y: None
+            height: 30
 
         Button:
             text: "Refresh"
+            size_hint_y: None
+            height: 50
             on_release: root.on_enter()
 
         NavBar:

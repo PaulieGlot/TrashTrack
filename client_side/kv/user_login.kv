@@ -10,54 +10,38 @@
             text: "Welcome to TrashTrack"
             font_size: 28
             bold: True
-            size_hint_y: None
-            height: 80
 
         Label:
             text: "Log in to your account"
-            font_sez: 18
-            size_hint_y: None
-            height: 40
+            font_size: 18
 
         TextInput:
             id: username_input
             hint_text: "Enter your username"
             multiline: False
-            size_hint_y: None
-            height: 50
 
         TextInput:
             id: password_input
             hint_text: "Enter your password"
             password: True
             multiline: False
-            size_hint_y: None
-            height: 50
 
         Label:
             id: login_message
             text: ""
             color: 1, 0.3, 0.3, 1
-            size_hint_y: None
-            height: 35
 
         Button: 
             text: "Log in"
-            size_hint_y: None
-            height: 50
             on_release: root.check_login()
 
         Button:
             text: "Create Account"
-            size_hint_y: None
-            height: 50
             on_release: root.open_create_account()
 
         
         Button:
             text: "Log out"
-            size_hint_y: None
-            height: 50
             on_release: app.btn_logout()
 
         NavBar:

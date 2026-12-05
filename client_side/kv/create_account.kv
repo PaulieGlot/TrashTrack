@@ -13,42 +13,30 @@
             id: new_username
             hint_text: "Choose a username"
             multiline: False
-            size_hint_y: None
-            height: 50
 
         TextInput:
             id: new_password
             hint_text: "Create a password"
             password: True
             multiline: False
-            size_hint_y: None
-            height: 50
 
         TextInput:
             id: confirm_password
             hint_text: "Confirm your password"
             password: True
             multiline: False
-            size_hint_y: None
-            height: 50
 
         Label:
             id: registration_message
             text: ""
             color: 1, 0.3, 0.3, 1
-            size_hint_y: None
-            height: 40
 
         Button:
             text: "Create Account"
-            size_hint_y: None
-            height: 50
             on_release: root.register_user()
 
         Button:
             text: "Back to Login"
-            size_hint_y: None
-            height: 50
             on_release: root.manager.current = "user_login"
 
         Widget:

@@ -1,7 +1,5 @@
 <ExitPopup>
     title: "Really exit?"
-    size_hint: (None, None)
-    size: ("300dp", "180dp")
 
     BoxLayout:
         orientation: "vertical"
@@ -23,7 +21,6 @@
 
 <WalkWeightPopup>:
     title: "Walk Completed"
-    size_hint: 0.8, 0.5
     auto_dismiss: False
 
     BoxLayout:
@@ -39,18 +36,12 @@
             hint_text: "Enter weight in ounces"
             multiline: False
             input_filter: "float"
-            size_hint_y: None
-            height: 45
 
         Label:
             id: weight_error
             text: ""
             color: 1, 0.3, 0.3, 1
-            size_hint_y: None
-            height: 30
 
         Button:
             text: "Save Walk"
-            size_hint_y: None
-            height: 45
             on_release: app.save_walk()

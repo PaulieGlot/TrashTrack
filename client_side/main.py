@@ -73,6 +73,7 @@ class HighLevelReportScreen(Screen):
 class LowLevelReportScreen(Screen):
     """screen presenting low-level reports on the user's own activity."""
     def on_enter(self) -> None:
+        """called when manager.current switches to this screen"""
         self.load_username()
         self.load_plot()
 
@@ -85,6 +86,8 @@ class LowLevelReportScreen(Screen):
 
     def fetch_plot(self) -> None:
         """
+        try to fetch user's low-level report plot and load it into the screen.
+        
         raises: HTTPError
         """
         try:
@@ -110,7 +113,12 @@ class LowLevelReportScreen(Screen):
                 lambda dt: self.show_plot_error(error_message)
             )
 
-    def display_plot(self, image_data) -> None:
+    def display_plot(self, image_data: bytes) -> None:
+        """
+        load plot from png format into graph space on screen.
+
+        args: image_data()
+        """
         image = CoreImage(
             BytesIO(image_data),
             ext="png"
@@ -118,7 +126,12 @@ class LowLevelReportScreen(Screen):
         self.ids.graph_image.texture = image.texture
         self.ids.graph_status.text = "Report loaded successfully!"
 
-    def show_plot_error(self, error) -> None:
+    def show_plot_error(self, error: str) -> None:
+        """
+        write error message to screen if plot cannot be loaded.
+
+        args: error(str)
+        """
         self.ids.graph_status.text = (
             "Unable to load graph. Check FastAPI connection or login status."
         )
@@ -133,6 +146,8 @@ class LowLevelReportScreen(Screen):
 
     def fetch_username(self) -> None:
         """
+        fetch the user's display name from the server
+
         raises: HTTPError
         """
         try:
@@ -158,10 +173,20 @@ class LowLevelReportScreen(Screen):
                 lambda dt: self.show_username_error(error_message)
             )
 
-    def display_username(self, username) -> None:
+    def display_username(self, username: str) -> None:
+        """
+        write user's display name in title label for plot.
+
+        args: username(str)
+        """
         self.ids.title_label.text = f"{username.capitalize()}'s legacy"
 
-    def show_username_error(self, error) -> None:
+    def show_username_error(self, error: str) -> None:
+        """
+        write error message to title label if username could not be found.
+        
+        args: error(str)
+        """
         self.ids.title_label.text = "User: Unavailable"
         logging.error("Username error: %s", error)
 

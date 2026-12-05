@@ -400,11 +400,18 @@ class TrashTrackApp(MDApp):
     # mobile deployment env will have a "keyring" utility that lets us handle auth tokens securely.
 
     def get_token_file_path(self) -> Path:
+        """
+        get path to file containing user's session token.
+
+        returns: pathlib.Path
+        """
         data_dir = Path(self.user_data_dir)
         data_dir.mkdir(parents=True, exist_ok=True)
         return data_dir / "session.json"
 
     def load_saved_token(self) -> None:
+        """load user's saved session token from disk."""
+
         token_file = self.get_token_file_path()
         if token_file.exists():
             try:
@@ -417,6 +424,8 @@ class TrashTrackApp(MDApp):
                 self.auth_token = None
 
     def save_token(self, token: str) -> None:
+        """save user's session token to disk."""
+
         self.auth_token = token
         token_file = self.get_token_file_path()
         try:
@@ -427,7 +436,7 @@ class TrashTrackApp(MDApp):
             logging.error("Failed to save token: %s", e)
 
     def clear_token(self) -> None:
-        """Clears the token and deletes saved session file."""
+        """clear user's session token and delete saved session file."""
         self.auth_token = None
         token_file = self.get_token_file_path()
         if token_file.exists():
@@ -437,16 +446,23 @@ class TrashTrackApp(MDApp):
                 logging.error("Failed to delete token file: %s", e)
 
     def get_auth_headers(self) -> dict[str, str]:
+        """
+        get auth headers for user's session token.
+
+        returns: dict containing auth headers, or empty dict
+        """
         if self.auth_token:
             return {"Authorization": f"Bearer {self.auth_token}"}
         return {}
 
     def on_start(self) -> None:
+        """called when the app is loaded."""
         self.load_saved_token()
         if self.auth_token:
             Thread(target=self.verify_existing_token, daemon=True).start()
 
     def verify_existing_token(self) -> None:
+        """ensure stored token is still working"""
         try:
             headers = self.get_auth_headers()
             response = http_session.get(
@@ -463,6 +479,12 @@ class TrashTrackApp(MDApp):
             pass
 
     def build(self) -> ScreenManager:
+        """
+        build the application.
+        
+        returns: ScreenManager
+        """
+
         self.sm = ScreenManager()
 
         # Main screen
@@ -488,7 +510,12 @@ class TrashTrackApp(MDApp):
 
         return self.sm
 
-    def show_coming_soon(self, feature) -> None:
+    def show_coming_soon(self, feature: str) -> None:
+        """
+        display a popup for an unimplemented feature.
+        
+        args: feature(str)
+        """
         popup = Popup(
             title="Coming Soon",
             content=Label(
@@ -499,23 +526,29 @@ class TrashTrackApp(MDApp):
         popup.open()
 
     def btn_exit(self) -> None:
+        """called when pressing this navbar button."""
         popup = ExitPopup()
         popup.open()
 
     def btn_lowlevelrpt(self) -> None:
+        """called when pressing this navbar button."""
         self.sm.current = "low_level_rpt"
 
     def btn_highlevelrpt(self) -> None:
+        """called when pressing this navbar button."""
         self.sm.current = "high_level_rpt"
 
     def btn_userlogin(self) -> None:
+        """called when pressing this navbar button."""
         self.sm.current = "user_login"
 
     def btn_logout(self) -> None:
+        """clear user's session token and return to login screen."""
         self.clear_token()
         self.sm.current = "user_login"
 
     def btn_download_geojson(self) -> None:
+        """fire up a thread for self.download_geojson() so it does not disturb ui functionality"""
         self.update_main_label("Downloading GeoJSON...")
         Thread(
             target=self.download_geojson,
@@ -524,6 +557,8 @@ class TrashTrackApp(MDApp):
 
     def download_geojson(self) -> None:
         """
+        make API call to download high-level data to disk in GeoJSON format.
+
         raises: HTTPError
         """
         try:
@@ -573,6 +608,7 @@ class TrashTrackApp(MDApp):
             )
 
     def btn_start(self) -> None:
+        """check user auth, then start recording a walk"""
 
         if not self.auth_token:
             self.update_main_label(
@@ -604,6 +640,7 @@ class TrashTrackApp(MDApp):
         
 
     def capture_locations(self) -> None:
+        """poll user location until user stops walk"""
         engine = GeocoderEngine()
 
         while not self.stop_event.is_set():
@@ -626,6 +663,7 @@ class TrashTrackApp(MDApp):
             self.stop_event.wait(LOCATION_ENGINE_DELAY_SECONDS)
 
     def stop_tracking(self) -> None:
+        """end location tracking and begin save sequence."""
 
         self.tracking = False
         self.stop_event.set()
@@ -652,11 +690,14 @@ class TrashTrackApp(MDApp):
         )
 
     def show_weight_popup(self) -> None:
+        """show popup to let user enter weight of collected trash."""
         self.weight_popup = WalkWeightPopup()
         self.weight_input = self.weight_popup.ids.weight_input
         self.weight_popup.open()
 
     def save_walk(self) -> None:
+        """finish recording walk and upload to database."""
+
         weight_text = self.weight_input.text.strip()
 
         if not weight_text:
@@ -694,15 +735,17 @@ class TrashTrackApp(MDApp):
             daemon=True
         ).start()
 
-    def upload_walk(self, weight: float) -> None:
+    def upload_walk(self, weight_oz: float) -> None:
         """
         create and upload an entry for the last recorded walk.
+
+        args: weight_oz(float)
 
         raises: HTTPError
         """
         walk_data = {
             "walk_coords": self.walk_coords,
-            "walk_weight_oz": weight
+            "walk_weight_oz": weight_oz
         }
 
         try:
@@ -720,7 +763,7 @@ class TrashTrackApp(MDApp):
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
-                    f"Walk saved! You collected {weight} ounces of trash!"
+                    f"Walk saved! You collected {weight_oz} ounces of trash!"
                 )
             )
 
@@ -733,8 +776,12 @@ class TrashTrackApp(MDApp):
                 )
             )
 
-    def update_main_label(self, message) -> None:
-        """write a message to the main label."""
+    def update_main_label(self, message: str) -> None:
+        """
+        write message to the main label.
+
+        args: message(str)
+        """
         app_grid = self.sm.get_screen("main").children[0]
         app_grid.ids.main_label.text = message
 

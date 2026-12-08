@@ -6,3 +6,56 @@ Both literally and figuratively. Improperly disposed waste is an increasingly pr
 TrashTrack provides environmentally-minded citizen scientists with an opportunity to help collect data about global garbage accumulation patterns while making an active and visible impact in their local communities.
 
 We hope, through our efforts and yours, to help identify and address the causes of improper waste disposal, and assist municipal administrations in eliminating pain points of their waste management systems.
+
+# Navigating the App
+
+# Creating an Account
+
+# Logging In
+
+# Recording a Walk
+
+# Seeing your Impact
+
+# Logging Out
+
+# TrashTrack for Geographers
+
+TrashTrack's high-level reports are generated in GeoJSON format for maximum compatibility with industry-standard GIS software. If you already have a preferred GIS suite, it should work just fine.
+
+If you are new to working with geospatial data - welcome aboard! We are quite proud to be your introduction to this incredible area of data science.
+
+The process of visualizing and interpreting the high-level data will happen in a GIS suite. This is a piece of software for rendering geospatial data overlaid onto maps in various ways. Locally-executed and browser-based options exist for this purpose, for both desktop and mobile platforms.
+
+In the interest of striking a balance between utility and accessibility, this tutorial will ignore browser-based solutions in favor of locally-run free and open source software, all of which is available at zero cost.
+
+### Downloading High-Level Report
+
+Download the high-level report file from the TrashTrack application by opening the High-Level Report screen and clicking or tapping the "Download GeoJSON" button. The report will be downloaded as `trashtrack.geojson` and will be saved in your `Downloads` folder.
+
+### Desktop - QGIS Quick Start
+
+Download and install QGIS from their official download page at https://qgis.org/download/ , then open the application.
+
+Use `Ctrl+Shift+V` and select the `trashtrack.geojson` file to load it as a data layer. Alternatively, drag and drop the `trashtrack.geojson` file into the `Layers` pane from your file browser.
+
+You should now see the scattered datapoints on a blank screen. In order to overlay this onto a real map, we will use the QuickMapServices plugin.
+
+First, install the plugin. Navigate to `Plugins > Manage and Install Plugins...` and search for QuickMapServices in the search bar. Click `Install Plugin` and then close the menu.
+
+Next, load a map layer from QMS. Navigate to `Web > QuickMapServices` and select your preferred map from the list. The datapoints should now be plotted atop your selected map layer.
+
+>_Note: In QGIS, a fresh install of QuickMapServices sometimes only shows a few basic maps. If this is the case for you, navigate to `Web > QuickMapServices > Settings > More services > Get contributed pack` to install the rest._
+
+Currently only unweighted point coordinates are plotted - additional display formats can be created by right-clicking the data layer in the `Layers` pane and selecting the `Properties` menu, then modifying the options in the `Symbology` tab.
+
+### Mobile - Using QField
+
+Download and install QField for QGIS from the Google Play Store or the Apple App Store, then open the application.
+
+Ensure your trashtrack.geojson file is saved locally on your device, such as in your Downloads folder.
+Tap `Open local file` on the home screen and navigate to the `trashtrack.geojson` file, then select it to load the dataset.
+
+You should now see the scattered datapoints on a blank screen. In order to overlay this onto a real map, we will enable one of QField's built-in basemaps. Tap the menu icon in the top-left corner to open the side panel, then tap the gear icon to open the `Settings` menu. Under the `General` tab, scroll down and toggle on a basemap option such as OpenStreetMap.
+
+Return to the map view and your datapoints should now be plotted atop the street map. While mobile styling options are more limited than on desktop, you can still inspect individual datapoints by tapping directly on them to view their underlying report data.

@@ -27,7 +27,7 @@ If you are new to working with geospatial data - welcome aboard! We are quite pr
 
 The process of visualizing and interpreting the high-level data will happen in a GIS suite. This is a piece of software for rendering geospatial data overlaid onto maps in various ways. Locally-executed and browser-based options exist for this purpose, for both desktop and mobile platforms.
 
-In the interest of striking a balance between utility and accessibility, this tutorial will ignore browser-based solutions in favor of locally-run free and open source software, all of which is available at zero cost.
+To keep everything useful, free, and accessible, this tutorial will ignore browser-based solutions in favor of locally-run free and open source software, all of which is available at zero cost.
 
 ### Downloading High-Level Report
 

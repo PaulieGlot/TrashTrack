@@ -1,4 +1,6 @@
-# TrashTrack - a centralized database of crowdsourced litter pickup data
+# Welcome to TrashTrack
+
+>a centralized database of crowdsourced litter pickup data
 
 ## Garbage stinks.
 Both literally and figuratively. Improperly disposed waste is an increasingly prevalent issue in societies around the world, causing incalculable damage to manmade and natural environments, and indeed taking human lives through the spread of disease.

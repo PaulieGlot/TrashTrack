@@ -11,8 +11,6 @@ env:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   build-and-deploy:
@@ -27,12 +25,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "**/requirements.txt"
 
       - name: Install system dependencies for Kivy
         run: |
           set -euxo pipefail
           sudo apt-get update
-          sudo apt-get install -y \
+          sudo apt-get install -y --no-install-recommends \
             libsdl2-dev \
             libsdl2-image-dev \
             libsdl2-mixer-dev \
@@ -62,8 +62,8 @@ jobs:
         run: |
           set -euxo pipefail
 
-          rm -rf docs/client docs/server
-          mkdir -p docs
+          rm -rf docs/client docs/server server_side/html/docs
+          mkdir -p docs server_side/html/docs
 
           echo "Building Server-Side Documentation..."
           (
@@ -77,9 +77,8 @@ jobs:
           echo "Building Client-Side Documentation..."
           (
             cd client_side
-            KIVY_NO_ARGS=1 xvfb-run -a python -u - <<'PY'
+            KIVY_NO_ARGS=1 KIVY_LOG_LEVEL=warning xvfb-run -a python -u - <<'PY'
           import sys
-
           import kivy.metrics
 
           kivy.metrics.dpi2px = lambda value, ext: float(value)
@@ -103,8 +102,11 @@ jobs:
 
           cat > docs/index.html <<'EOF'
           <!DOCTYPE html>
-          <html>
-          <head><title>Project Documentation</title></head>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>Project Documentation</title>
+          </head>
           <body>
             <h1>Project Documentation</h1>
             <ul>
@@ -115,7 +117,10 @@ jobs:
           </html>
           EOF
 
+          cp -r docs/. server_side/html/docs/
+
       - name: Upload downloadable documentation
+        id: upload_docs
         uses: actions/upload-artifact@v4
         with:
           name: generated-docs
@@ -123,19 +128,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Setup Pages, if enabled
-        id: pages
-        uses: actions/configure-pages@v5
-        continue-on-error: true
-
-      - name: Upload Pages artifact
-        if: steps.pages.outcome == 'success'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./docs
-        continue-on-error: true
-
-      - name: Deploy to GitHub Pages
-        if: steps.pages.outcome == 'success'
-        uses: actions/deploy-pages@v4
-        continue-on-error: true
+      - name: Print artifact link
+        run: |
+          echo "Artifact URL: ${{ steps.upload_docs.outputs.artifact-url }}"
+          echo "### Generated Docs" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Download generated-docs](${{ steps.upload_docs.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"

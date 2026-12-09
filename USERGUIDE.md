@@ -117,13 +117,13 @@ If there are no recorded walks, the downloaded report may not contain any collec
 
 TrashTrack uses a navigation bar to move between the main application screens.
 
-| Navigation option | Purpose |
-|---|---|
-| Account icon | Opens the account or login section. |
-| File-chart icon | Opens the Low-Level Reports section. |
-| Home icon | Returns to the Main screen. |
-| Chart-bar icon | Opens the High-Level Reports section. |
-| Logout icon | Opens the logout or exit action. |
+Navigation option and there purpose 
+
+Account icon = Opens the account or login section. 
+File-chart icon = Opens the Low-Level Reports section. 
+Home icon = Returns to the Main screen. 
+Chart-bar icon = Opens the High-Level Reports section. 
+Logout icon = Opens the logout or exit action. 
 
 The navigation bar helps users move between the application's main features without having to restart the application.
 

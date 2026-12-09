@@ -1,8 +1,7 @@
-
+import logging
 import os
 from dotenv import load_dotenv
 from pymongo import AsyncMongoClient
-import logging
 
 load_dotenv("config.env")
 
@@ -35,25 +34,13 @@ async def connect_to_database() -> None:
             serverSelectionTimeoutMS=10000,
         )
 
+        await client.admin.command("ping")
+        logging.info("Connected successfully!")
+
         db = client[db_name]
         users_collection = db["users"]
         walks_collection = db["walks"]
         geojson_collection = db["geojson"]
-        
-    except Exception as error:
-        raise ConnectionError(
-            f"MongoDB connection failed: {error}"
-        ) from error
-
-async def connect_to_database() -> None:
-    """
-    open connection to database and ensure database integrity.
-
-    raises: ConnectionError    
-    """
-    try:
-        await client.admin.command("ping")
-        logging.info("Connected successfully!")
 
         existing_collections = await db.list_collection_names()
 

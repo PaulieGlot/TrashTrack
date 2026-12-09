@@ -9,23 +9,48 @@ load_dotenv("config.env")
 mongo_uri = os.getenv("MONGO_URI")
 db_name = os.getenv("DB_NAME", "TrashTrack")
 
-if not mongo_uri:
-    raise ValueError("MONGO_URI is missing from .env")
-
-client = AsyncMongoClient(
-    mongo_uri,
-    uuidRepresentation="standard",
-    serverSelectionTimeoutMS=10000
-)
-
-db = client[db_name]
-
-users_collection = db["users"]
-walks_collection = db["walks"]
-geojson_collection = db["geojson"]
+client: AsyncMongoClient | None = None
+db = None
+users_collection = None
+walks_collection = None
+geojson_collection = None
 
 
-async def connect_to_database():
+async def connect_to_database() -> None:
+    """
+    open the MongoDB connection and ensure required collections and indexes exist.
+
+    raises: ValueError, ConnectionError
+    """
+    global client, db
+    global users_collection, walks_collection, geojson_collection
+
+    if not mongo_uri:
+        raise ValueError("MONGO_URI is missing from the environment")
+
+    try:
+        client = AsyncMongoClient(
+            mongo_uri,
+            uuidRepresentation="standard",
+            serverSelectionTimeoutMS=10000,
+        )
+
+        db = client[db_name]
+        users_collection = db["users"]
+        walks_collection = db["walks"]
+        geojson_collection = db["geojson"]
+        
+    except Exception as error:
+        raise ConnectionError(
+            f"MongoDB connection failed: {error}"
+        ) from error
+
+async def connect_to_database() -> None:
+    """
+    open connection to database and ensure database integrity.
+
+    raises: ConnectionError    
+    """
     try:
         await client.admin.command("ping")
         logging.info("Connected successfully!")
@@ -57,5 +82,10 @@ async def connect_to_database():
         ) from e
 
 
-async def close_database_connection():
-    await client.close()
+async def close_database_connection() -> None:
+    """close the MongoDB connection if it was initialized."""
+    global client
+
+    if client is not None:
+        await client.close()
+        client = None

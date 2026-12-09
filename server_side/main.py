@@ -1,48 +1,47 @@
-from pathlib import Path
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, status, Response, Depends
-from fastapi.security import OAuth2PasswordRequestForm
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-from db.schema import (
-    UserCreate,
-    UserInDB,
-    UserPublic,
-    WalkCreate,
-    WalkSchema,
-    GeojsonFeatureSchema,
-    GeojsonGeometrySchema,
-    GeojsonPropertiesSchema,
-)
-from auth import (
-    hash_password,
-    verify_password,
-    create_access_token,
-    get_current_user_id,
-)
-from db.config import (
-    connect_to_database,
-    close_database_connection,
-    users_collection,
-    walks_collection,
-    geojson_collection,
-)
-from uuid import UUID
-from bson import ObjectId
-import uvicorn
-
-# David's imports for graph creation
 import io
+import logging
+from pathlib import Path
+from typing import Any
+from uuid import UUID
+
+from bson import ObjectId
+from fastapi import Depends, FastAPI, HTTPException, Response, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.staticfiles import StaticFiles
 import matplotlib
 
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
+import uvicorn
 
-from fastapi.responses import StreamingResponse, JSONResponse
-
-import logging
+from auth import (
+    create_access_token,
+    get_current_user_id,
+    hash_password,
+    verify_password,
+)
+from db.config import (
+    close_database_connection,
+    connect_to_database,
+    geojson_collection,
+    users_collection,
+    walks_collection,
+)
+from db.schema import (
+    GeojsonFeatureSchema,
+    GeojsonGeometrySchema,
+    GeojsonPropertiesSchema,
+    UserCreate,
+    UserInDB,
+    UserPublic,
+    WalkCreate,
+    WalkSchema,
+)
 
 
 #####################################################
@@ -50,8 +49,17 @@ import logging
 #####################################################
 BASE_DIR = Path(__file__).resolve().parent
 HTML_DIR = BASE_DIR / "html"
+
+
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """
+    manage database connection startup and shutdown.
+
+    args: app(FastAPI)
+
+    yields: None
+    """
     await connect_to_database()
     yield
     await close_database_connection()
@@ -65,8 +73,14 @@ api_instance = FastAPI(lifespan=lifespan)
 #####################################################
 api_instance.mount("/static", StaticFiles(directory=HTML_DIR), name="static")
 
-@api_instance.get('/', status_code=status.HTTP_200_OK)
-async def read_root():
+
+@api_instance.get("/", status_code=status.HTTP_200_OK)
+async def read_root() -> FileResponse:
+    """
+    serve the main landing page.
+
+    returns: home_page(FileResponse)
+    """
     return FileResponse(HTML_DIR / "home.html")
 
 
@@ -74,8 +88,20 @@ async def read_root():
 #                      WALKS                        #
 #####################################################
 
-@api_instance.get('/walks', status_code=status.HTTP_200_OK, response_model=list[WalkSchema])
-async def list_my_walks(current_user_id: UUID = Depends(get_current_user_id)):
+
+@api_instance.get(
+    "/walks", status_code=status.HTTP_200_OK, response_model=list[WalkSchema]
+)
+async def list_my_walks(
+    current_user_id: UUID = Depends(get_current_user_id),
+) -> list[WalkSchema]:
+    """
+    get all walks created by the current user.
+
+    args: current_user_id(UUID)
+
+    returns: user_walks(list[WalkSchema])
+    """
     cursor = walks_collection.find({"walk_creator_id": current_user_id})
     walks = await cursor.to_list(length=1000)
     return [WalkSchema.model_validate(w) for w in walks]
@@ -83,7 +109,15 @@ async def list_my_walks(current_user_id: UUID = Depends(get_current_user_id)):
 @api_instance.post('/walks', status_code=status.HTTP_201_CREATED, response_model=WalkSchema)
 async def create_walk(
     walk_in: WalkCreate,
-    current_user_id: UUID = Depends(get_current_user_id)):
+    current_user_id: UUID = Depends(get_current_user_id),
+) -> WalkSchema:
+    """
+    create a new walk and generate its GeoJSON point features.
+
+    args: walk_in(WalkCreate), current_user_id(UUID)
+
+    returns: created_walk(WalkSchema)
+    """
     walk = WalkSchema(
         walk_creator_id=current_user_id,
         walk_coords=walk_in.walk_coords,
@@ -111,11 +145,22 @@ async def create_walk(
     if geojson_features:
         await geojson_collection.insert_many(geojson_features)
     return walk
-    
-@api_instance.delete('/walks/{walk_id}', status_code=status.HTTP_204_NO_CONTENT)
+
+
+@api_instance.delete("/walks/{walk_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_walk(
     walk_id: UUID,
-    current_user_id: UUID = Depends(get_current_user_id)):
+    current_user_id: UUID = Depends(get_current_user_id),
+) -> Response:
+    """
+    delete a walk and its associated GeoJSON features.
+
+    args: walk_id(UUID), current_user_id(UUID)
+
+    returns: empty_response(Response)
+
+    raises: HTTPException
+    """
     walk = await walks_collection.find_one({"_id": walk_id})
     if walk is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Walk not found")
@@ -130,14 +175,24 @@ async def delete_walk(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-
 #####################################################
 #                       USERS                       #
 #####################################################
 
 DELETED_USER_ID = UUID("00000000-0000-0000-0000-000000000000")
-@api_instance.post('/users', status_code=status.HTTP_201_CREATED, response_model=UserPublic)
-async def create_user(payload: UserCreate):
+
+
+@api_instance.post("/users", status_code=status.HTTP_201_CREATED, response_model=UserPublic)
+async def create_user(payload: UserCreate) -> UserPublic:
+    """
+    register a new user account.
+
+    args: payload(UserCreate)
+
+    returns: created_user(UserPublic)
+
+    raises: HTTPException
+    """
     existing_user = await users_collection.find_one({"user_name": payload.user_name})
     if existing_user is not None:
         raise HTTPException(
@@ -150,9 +205,19 @@ async def create_user(payload: UserCreate):
     )
     await users_collection.insert_one(new_user.model_dump(by_alias=True))
     return UserPublic.model_validate(new_user.model_dump(by_alias=True))
-    
-@api_instance.post('/login')
-async def login(form_data: OAuth2PasswordRequestForm = Depends()):
+
+
+@api_instance.post("/login")
+async def login(form_data: OAuth2PasswordRequestForm = Depends(),) -> dict[str, str]:
+    """
+    authenticate a user and return a bearer access token.
+
+    args: form_data(OAuth2PasswordRequestForm)
+
+    returns: token_response(dict[str, str])
+
+    raises: HTTPException
+    """
     username = form_data.username.strip().lower()
     user = await users_collection.find_one({"user_name": username})
     if user is None or not verify_password(form_data.password, user["hashed_password"]):
@@ -164,19 +229,37 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
 
     access_token = create_access_token(user["_id"])
     return {"access_token": access_token, "token_type": "bearer"}
-    
-@api_instance.get('/users/me', status_code=status.HTTP_200_OK, response_model=UserPublic)
-async def retrieve_current_user(current_user_id: UUID = Depends(get_current_user_id)):
+
+
+@api_instance.get("/users/me", status_code=status.HTTP_200_OK, response_model=UserPublic)
+async def retrieve_current_user(current_user_id: UUID = Depends(get_current_user_id),) -> UserPublic:
+    """
+    get the currently authenticated user's profile.
+
+    args: current_user_id(UUID)
+
+    returns: current_user(UserPublic)
+
+    raises: HTTPException
+    """
     user = await users_collection.find_one({"_id": current_user_id})
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
         
     return UserPublic.model_validate(user)
-    
-@api_instance.put('/users/me', status_code=status.HTTP_200_OK)
-async def update_current_user(
-    user_name: str,
-    current_user_id: UUID = Depends(get_current_user_id)):
+
+
+@api_instance.put("/users/me", status_code=status.HTTP_200_OK)
+async def update_current_user(user_name: str, current_user_id: UUID = Depends(get_current_user_id),) -> dict[str, str]:
+    """
+    update the currently authenticated user's username.
+
+    args: user_name(str), current_user_id(UUID)
+
+    returns: status_message(dict[str, str])
+
+    raises: HTTPException
+    """
     clean_name = user_name.strip().lower()
     if not clean_name:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username cannot be empty")
@@ -188,9 +271,19 @@ async def update_current_user(
         {"$set": {"user_name": clean_name}}
     )
     return {"message": "User updated successfully"}
-    
-@api_instance.delete('/users/me', status_code=status.HTTP_204_NO_CONTENT)
-async def delete_current_user(current_user_id: UUID = Depends(get_current_user_id)):
+
+
+@api_instance.delete("/users/me", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_current_user(current_user_id: UUID = Depends(get_current_user_id),) -> Response:
+    """
+    delete the current user and reassign their walks to the deleted user ID.
+
+    args: current_user_id(UUID)
+
+    returns: empty_response(Response)
+
+    raises: HTTPException
+    """
     result = await users_collection.delete_one({"_id": current_user_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
@@ -205,8 +298,14 @@ async def delete_current_user(current_user_id: UUID = Depends(get_current_user_i
 #                   REPORTS                         #
 #####################################################
 
-@api_instance.get('/geojson', status_code=status.HTTP_200_OK)
-async def retrieve_geojson():
+
+@api_instance.get("/geojson", status_code=status.HTTP_200_OK)
+async def retrieve_geojson() -> JSONResponse:
+    """
+    get all GeoJSON features as a downloadable FeatureCollection.
+
+    returns: feature_collection(JSONResponse)
+    """
     cursor = geojson_collection.find({})
     features = await cursor.to_list(length=None)
 
@@ -228,11 +327,17 @@ async def retrieve_geojson():
     )
 
 
-@api_instance.get('/health', status_code=status.HTTP_200_OK)
-async def retrieve_status():
+@api_instance.get("/health", status_code=status.HTTP_200_OK)
+async def retrieve_status() -> dict[str, str]:
+    """
+    check if the API service is running.
+
+    returns: health_status(dict[str, str])
+    """
     return {
         "status": "alive"
     }
+
 
 #####################################################
 #                    LOW LEVEL REPORTS              #
@@ -240,15 +345,22 @@ async def retrieve_status():
 
 
 @api_instance.get("/plot", status_code=status.HTTP_200_OK)
-async def get_my_plot(current_user_id: UUID = Depends(get_current_user_id)):
-    walks = await walks_collection.find(
+async def get_my_plot(current_user_id: UUID = Depends(get_current_user_id)) -> StreamingResponse:
+    """
+    generate a PNG line chart of trash collected per walk for the current user.
+
+    args: current_user_id(UUID)
+
+    returns: plot_image(StreamingResponse)
+    """
+    walks: list[dict[str, Any]] = await walks_collection.find(
         {"walk_creator_id": current_user_id},
         {"walk_weight_oz": 1, "_id": 0}
     ).to_list(length=1000)
 
     # Extract trash weight from each walk
-    x = []
-    y = []
+    x: list[int] = []
+    y: list[float] = []
 
     # Loop through the walks and extract the weight for plotting
     for index, walk in enumerate(walks, start=1):
@@ -302,6 +414,7 @@ async def get_my_plot(current_user_id: UUID = Depends(get_current_user_id)):
         buffer,
         media_type="image/png"
     )
+
 
 #####################################################
 #                    SERVER                         #

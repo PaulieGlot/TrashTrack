@@ -1,0 +1,141 @@
+name: Build and Deploy Docs
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  PDOC_ALLOW_EXEC: "1"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system dependencies for Kivy
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y \
+            libsdl2-dev \
+            libsdl2-image-dev \
+            libsdl2-mixer-dev \
+            libsdl2-ttf-dev \
+            libgl1-mesa-dev \
+            libgles2-mesa-dev \
+            libcairo2-dev \
+            pkg-config \
+            xvfb
+
+      - name: Install Python dependencies
+        run: |
+          set -euxo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install pdoc
+
+          if [ -f server_side/requirements.txt ]; then
+            python -m pip install -r server_side/requirements.txt
+          fi
+
+          if [ -f client_side/requirements.txt ]; then
+            python -m pip install -r client_side/requirements.txt
+          fi
+
+      - name: Generate documentation
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          rm -rf docs/client docs/server
+          mkdir -p docs
+
+          echo "Building Server-Side Documentation..."
+          (
+            cd server_side
+            python -m pdoc main.py auth.py db \
+              --docformat google \
+              --no-include-undocumented \
+              -o ../docs/server
+          )
+
+          echo "Building Client-Side Documentation..."
+          (
+            cd client_side
+            KIVY_NO_ARGS=1 xvfb-run -a python -u - <<'PY'
+          import sys
+
+          import kivy.metrics
+
+          kivy.metrics.dpi2px = lambda value, ext: float(value)
+
+          from pdoc.__main__ import cli
+
+          sys.argv = [
+              "pdoc",
+              "main.py",
+              "utils",
+              "--docformat",
+              "google",
+              "--no-include-undocumented",
+              "-o",
+              "../docs/client",
+          ]
+
+          cli()
+          PY
+          )
+
+          cat > docs/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html>
+          <head><title>Project Documentation</title></head>
+          <body>
+            <h1>Project Documentation</h1>
+            <ul>
+              <li><a href="./server/index.html">Server-Side Documentation</a></li>
+              <li><a href="./client/index.html">Client-Side Documentation</a></li>
+            </ul>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload downloadable documentation
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-docs
+          path: ./docs
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Setup Pages, if enabled
+        id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+
+      - name: Upload Pages artifact
+        if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./docs
+        continue-on-error: true
+
+      - name: Deploy to GitHub Pages
+        if: steps.pages.outcome == 'success'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true

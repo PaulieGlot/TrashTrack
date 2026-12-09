@@ -51,37 +51,45 @@ LOCATION_ENGINE_DELAY_SECONDS = 30
 
 
 class AppGrid(GridLayout):
-    """the application content class."""
+    """application content class."""
     pass
 
 
 class ExitPopup(Popup):
-    """an exit confirmation popup."""
+    """exit confirmation popup."""
     pass
 
 
 class MainScreen(Screen):
-    """The main application screen."""
+    """main application screen."""
     pass
 
 
 class HighLevelReportScreen(Screen):
+    """screen presenting download option for high-level data."""
     pass
 
 
 class LowLevelReportScreen(Screen):
-
+    """screen presenting low-level reports on the user's own activity."""
     def on_enter(self) -> None:
+        """called when manager.current switches to this screen"""
         self.load_username()
         self.load_plot()
 
     def load_plot(self) -> None:
+        """fire up a thread for self.fetch_plot(), so that it does not disturb UI functionality."""
         Thread(
             target=self.fetch_plot,
             daemon=True
         ).start()
 
     def fetch_plot(self) -> None:
+        """
+        try to fetch user's low-level report plot and load it into the screen.
+        
+        raises: HTTPError
+        """
         try:
             app_instance = MDApp.get_running_app()
             headers = app_instance.get_auth_headers()
@@ -105,7 +113,12 @@ class LowLevelReportScreen(Screen):
                 lambda dt: self.show_plot_error(error_message)
             )
 
-    def display_plot(self, image_data) -> None:
+    def display_plot(self, image_data: bytes) -> None:
+        """
+        load plot from png format into graph space on screen.
+
+        args: image_data()
+        """
         image = CoreImage(
             BytesIO(image_data),
             ext="png"
@@ -113,19 +126,30 @@ class LowLevelReportScreen(Screen):
         self.ids.graph_image.texture = image.texture
         self.ids.graph_status.text = "Report loaded successfully!"
 
-    def show_plot_error(self, error) -> None:
+    def show_plot_error(self, error: str) -> None:
+        """
+        write error message to screen if plot cannot be loaded.
+
+        args: error(str)
+        """
         self.ids.graph_status.text = (
             "Unable to load graph. Check FastAPI connection or login status."
         )
         logging.error("Graph error: %s", error)
 
     def load_username(self) -> None:
+        """fire up a thread for self.fetch_username(), so that it does not disturb UI functionality."""
         Thread(
             target=self.fetch_username,
             daemon=True
         ).start()
 
     def fetch_username(self) -> None:
+        """
+        fetch the user's display name from the server
+
+        raises: HTTPError
+        """
         try:
             app_instance = MDApp.get_running_app()
             headers = app_instance.get_auth_headers()
@@ -149,18 +173,29 @@ class LowLevelReportScreen(Screen):
                 lambda dt: self.show_username_error(error_message)
             )
 
-    def display_username(self, username) -> None:
+    def display_username(self, username: str) -> None:
+        """
+        write user's display name in title label for plot.
+
+        args: username(str)
+        """
         self.ids.title_label.text = f"{username.capitalize()}'s legacy"
 
-    def show_username_error(self, error) -> None:
+    def show_username_error(self, error: str) -> None:
+        """
+        write error message to title label if username could not be found.
+        
+        args: error(str)
+        """
         self.ids.title_label.text = "User: Unavailable"
         logging.error("Username error: %s", error)
 
 
 class UserScreen(Screen):
-
+    """user login screen."""
 
     def check_login(self) -> None:
+        """locally check login screen before making an API call."""
         username = self.ids.username_input.text.strip()
         password = self.ids.password_input.text
 
@@ -178,16 +213,31 @@ class UserScreen(Screen):
 
         self.ids.login_message.text = "Signing in..."
 
+        self.try_auth(username, password)
+
+    def try_auth(self, username: str, password: str):
+        """fire up a thread for self.authenticate_user(), so that it does not disturb UI functionality.
+        
+        args: username(str), password(str)
+        """
         Thread(
             target=self.authenticate_user,
             args=(username, password),
             daemon=True
         ).start()
 
-    def open_create_account(self):
+    def open_create_account(self) -> None:
+        """switch to create_account screen."""
         self.manager.current = "create_account"
 
-    def authenticate_user(self, username, password) -> None:
+    def authenticate_user(self, username: str, password: str) -> None:
+        """
+        make API call to authenticate user credentials.
+
+        args: username(str), password(str)
+
+        raises: HTTPError
+        """
         try:
             response = http_session.post(
                 f"{API_URL}/login",
@@ -209,15 +259,24 @@ class UserScreen(Screen):
             Clock.schedule_once(lambda dt: self.on_login_failure("Incorrect username/password or server offline."))
 
     def on_login_success(self) -> None:
+        """write success message and switch to main screen."""
         self.ids.login_message.text = "Login successful!"
         self.manager.current = "main"
 
-    def on_login_failure(self, message) -> None:
+    def on_login_failure(self, message: str) -> None:
+        """
+        write an error message to the login screen.
+
+        args: message(str)
+        """
         self.ids.login_message.text = message
 
 class CreateAccountScreen(Screen):
+    """account creation screen."""
 
-    def register_user(self):
+    def register_user(self) -> None:
+        """locally check account creation screen before making an API call."""
+
         username = self.ids.new_username.text.strip()
         password = self.ids.new_password.text
         confirm_password = self.ids.confirm_password.text
@@ -251,6 +310,14 @@ class CreateAccountScreen(Screen):
             return
 
         self.ids.registration_message.text = "Creating your account..."
+        self.try_create(username, password)
+
+    def try_create(username: str, password: str):
+        """
+        fire up a thread for self.create_account(), so that it does not disturb UI functionality.
+        
+        args: username(str), password(str)
+        """
 
         Thread(
             target=self.create_account,
@@ -258,7 +325,14 @@ class CreateAccountScreen(Screen):
             daemon=True
         ).start()
 
-    def create_account(self, username, password):
+    def create_account(self, username: str, password: str) -> None:
+        """
+        makes API call to create account
+
+        args: username(str), password(str)
+
+        raises: HTTPError
+        """
         try:
             response = http_session.post(
                 f"{API_URL}/users",
@@ -290,19 +364,26 @@ class CreateAccountScreen(Screen):
             lambda dt, msg=message: self.on_registration_failure(msg)
         )
 
-    def on_registration_success(self):
+    def on_registration_success(self) -> None:
+        """write success message and clear password fields."""
         self.ids.registration_message.text = "Account created successfully!"
         self.ids.new_password.text = ""
         self.ids.confirm_password.text = ""
 
-    def on_registration_failure(self, message):
+    def on_registration_failure(self, message: str) -> None:
+        """
+        write error message to account creation screen.
+        
+        args: message(str)
+        """
         self.ids.registration_message.text = message
 
 class WalkWeightPopup(Popup):
+    """popup for the user to enter the weight of collected trash."""
     pass
 
 class TrashTrackApp(MDApp):
-    """the root application class."""
+    """root application class."""
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -319,11 +400,18 @@ class TrashTrackApp(MDApp):
     # mobile deployment env will have a "keyring" utility that lets us handle auth tokens securely.
 
     def get_token_file_path(self) -> Path:
+        """
+        get path to file containing user's session token.
+
+        returns: pathlib.Path
+        """
         data_dir = Path(self.user_data_dir)
         data_dir.mkdir(parents=True, exist_ok=True)
         return data_dir / "session.json"
 
     def load_saved_token(self) -> None:
+        """load user's saved session token from disk."""
+
         token_file = self.get_token_file_path()
         if token_file.exists():
             try:
@@ -336,6 +424,8 @@ class TrashTrackApp(MDApp):
                 self.auth_token = None
 
     def save_token(self, token: str) -> None:
+        """save user's session token to disk."""
+
         self.auth_token = token
         token_file = self.get_token_file_path()
         try:
@@ -346,7 +436,7 @@ class TrashTrackApp(MDApp):
             logging.error("Failed to save token: %s", e)
 
     def clear_token(self) -> None:
-        """Clears the token and deletes saved session file."""
+        """clear user's session token and delete saved session file."""
         self.auth_token = None
         token_file = self.get_token_file_path()
         if token_file.exists():
@@ -355,17 +445,24 @@ class TrashTrackApp(MDApp):
             except Exception as e:
                 logging.error("Failed to delete token file: %s", e)
 
-    def get_auth_headers(self) -> dict:
+    def get_auth_headers(self) -> dict[str, str]:
+        """
+        get auth headers for user's session token.
+
+        returns: dict containing auth headers, or empty dict
+        """
         if self.auth_token:
             return {"Authorization": f"Bearer {self.auth_token}"}
         return {}
 
     def on_start(self) -> None:
+        """called when the app is loaded."""
         self.load_saved_token()
         if self.auth_token:
             Thread(target=self.verify_existing_token, daemon=True).start()
 
     def verify_existing_token(self) -> None:
+        """ensure stored token is still working"""
         try:
             headers = self.get_auth_headers()
             response = http_session.get(
@@ -382,6 +479,12 @@ class TrashTrackApp(MDApp):
             pass
 
     def build(self) -> ScreenManager:
+        """
+        build the application.
+        
+        returns: ScreenManager
+        """
+
         self.sm = ScreenManager()
 
         # Main screen
@@ -407,7 +510,12 @@ class TrashTrackApp(MDApp):
 
         return self.sm
 
-    def show_coming_soon(self, feature) -> None:
+    def show_coming_soon(self, feature: str) -> None:
+        """
+        display a popup for an unimplemented feature.
+        
+        args: feature(str)
+        """
         popup = Popup(
             title="Coming Soon",
             content=Label(
@@ -418,23 +526,29 @@ class TrashTrackApp(MDApp):
         popup.open()
 
     def btn_exit(self) -> None:
+        """called when pressing this navbar button."""
         popup = ExitPopup()
         popup.open()
 
     def btn_lowlevelrpt(self) -> None:
+        """called when pressing this navbar button."""
         self.sm.current = "low_level_rpt"
 
     def btn_highlevelrpt(self) -> None:
+        """called when pressing this navbar button."""
         self.sm.current = "high_level_rpt"
 
     def btn_userlogin(self) -> None:
+        """called when pressing this navbar button."""
         self.sm.current = "user_login"
 
     def btn_logout(self) -> None:
+        """clear user's session token and return to login screen."""
         self.clear_token()
         self.sm.current = "user_login"
 
     def btn_download_geojson(self) -> None:
+        """fire up a thread for self.download_geojson() so it does not disturb ui functionality"""
         self.update_main_label("Downloading GeoJSON...")
         Thread(
             target=self.download_geojson,
@@ -442,6 +556,11 @@ class TrashTrackApp(MDApp):
         ).start()
 
     def download_geojson(self) -> None:
+        """
+        make API call to download high-level data to disk in GeoJSON format.
+
+        raises: HTTPError
+        """
         try:
             response = http_session.get(
                 f"{API_URL}/geojson",
@@ -489,6 +608,7 @@ class TrashTrackApp(MDApp):
             )
 
     def btn_start(self) -> None:
+        """check user auth, then start recording a walk"""
 
         if not self.auth_token:
             self.update_main_label(
@@ -520,6 +640,7 @@ class TrashTrackApp(MDApp):
         
 
     def capture_locations(self) -> None:
+        """poll user location until user stops walk"""
         engine = GeocoderEngine()
 
         while not self.stop_event.is_set():
@@ -542,6 +663,7 @@ class TrashTrackApp(MDApp):
             self.stop_event.wait(LOCATION_ENGINE_DELAY_SECONDS)
 
     def stop_tracking(self) -> None:
+        """end location tracking and begin save sequence."""
 
         self.tracking = False
         self.stop_event.set()
@@ -568,11 +690,14 @@ class TrashTrackApp(MDApp):
         )
 
     def show_weight_popup(self) -> None:
+        """show popup to let user enter weight of collected trash."""
         self.weight_popup = WalkWeightPopup()
         self.weight_input = self.weight_popup.ids.weight_input
         self.weight_popup.open()
 
     def save_walk(self) -> None:
+        """finish recording walk and upload to database."""
+
         weight_text = self.weight_input.text.strip()
 
         if not weight_text:
@@ -610,10 +735,17 @@ class TrashTrackApp(MDApp):
             daemon=True
         ).start()
 
-    def upload_walk(self, weight: float) -> None:
+    def upload_walk(self, weight_oz: float) -> None:
+        """
+        create and upload an entry for the last recorded walk.
+
+        args: weight_oz(float)
+
+        raises: HTTPError
+        """
         walk_data = {
             "walk_coords": self.walk_coords,
-            "walk_weight_oz": weight
+            "walk_weight_oz": weight_oz
         }
 
         try:
@@ -631,7 +763,7 @@ class TrashTrackApp(MDApp):
 
             Clock.schedule_once(
                 lambda dt: self.update_main_label(
-                    f"Walk saved! You collected {weight} ounces of trash!"
+                    f"Walk saved! You collected {weight_oz} ounces of trash!"
                 )
             )
 
@@ -644,7 +776,12 @@ class TrashTrackApp(MDApp):
                 )
             )
 
-    def update_main_label(self, message) -> None:
+    def update_main_label(self, message: str) -> None:
+        """
+        write message to the main label.
+
+        args: message(str)
+        """
         app_grid = self.sm.get_screen("main").children[0]
         app_grid.ids.main_label.text = message
 

@@ -2,15 +2,16 @@ from client_side.utils.location_engine import LocationEngineABC
 import logging
 
 class DummyLocationEngine(LocationEngineABC):
-    def __init__(self, coords):
-        self.coords = coords
+    """mocked LocationEngineABC."""
+    def __init__(self, coords: tuple[float, float]):
+        self.coords: tuple[float, float]= coords
 
-    def get_user_lat_long(self):
+    def get_user_lat_long(self) -> tuple[float, float]:
         return self.coords
 
 
 def test_abc_success(caplog):
-    """ensure the debug method prints coordinates when it has them"""
+    """ensure debug method logs coordinates when it has them."""
     engine = DummyLocationEngine((41.85, -87.65))
     with caplog.at_level(logging.INFO):
         engine.lat_long_test()
@@ -19,7 +20,7 @@ def test_abc_success(caplog):
 
 
 def test_abc_failure(caplog):
-    """ensure the debug method prints an error message when no coordinates exist"""
+    """ensure debug method logs an error message when no coordinates exist."""
     engine = DummyLocationEngine(None)
     with caplog.at_level(logging.INFO):
         engine.lat_long_test()

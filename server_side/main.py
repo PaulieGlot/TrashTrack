@@ -25,13 +25,9 @@ from auth import (
     hash_password,
     verify_password,
 )
-from db.config import (
-    close_database_connection,
-    connect_to_database,
-    geojson_collection,
-    users_collection,
-    walks_collection,
-)
+from db import config
+from db.config import close_database_connection, connect_to_database
+
 from db.schema import (
     GeojsonFeatureSchema,
     GeojsonGeometrySchema,
@@ -306,11 +302,8 @@ async def retrieve_geojson() -> JSONResponse:
 
     returns: feature_collection(JSONResponse)
     """
-    cursor = geojson_collection.find({})
-    features = await cursor.to_list(length=None)
-
-    for feature in features:
-        feature.pop("_id", None)
+    cursor = config.geojson_collection.find({}, {"_id": 0})
+    features = [doc async for doc in cursor]
 
     geojson_data = {
         "type": "FeatureCollection",

@@ -1,6 +1,4 @@
-# Welcome to TrashTrack
-
-### a centralized database of crowdsourced litter pickup data
+# Welcome to TrashTrack - A centralized database of crowdsourced litter pickup data
 
 ## Garbage stinks.
 Both literally and figuratively. Improperly disposed waste is an increasingly prevalent issue in societies around the world, causing incalculable damage to manmade and natural environments, and indeed taking human lives through the spread of disease.
@@ -10,6 +8,16 @@ TrashTrack provides environmentally-minded citizen scientists with an opportunit
 We hope, through our efforts and yours, to help identify and address the causes of improper waste disposal, and assist municipal administrations in eliminating pain points of their waste management systems.
 
 # Navigating the App
+
+The navbar at the bottom of the screen provides the majority of navigation functionality. From left to right:
+
+1. User Account Screen
+2. Low Level Report / "Legacy" Screen
+3. Main Tracking Screen
+4. High Level Report Download Screen
+5. Exit Application
+
+The user account screen provides utilities for login and account creation. The low level report screen, also called the legacy screen, shows a graph of the user's walks. The main tracking screen 
 
 # Creating an Account
 

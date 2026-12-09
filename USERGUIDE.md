@@ -118,11 +118,11 @@ TrashTrack uses a navigation bar to move between the main application screens.
 
 Navigation option and there purpose 
 
-1.Account icon = Opens the account or login section. 
-2.File-chart icon = Opens the Low-Level Reports section. 
-3.Home icon = Returns to the Main screen. 
-4.Chart-bar icon = Opens the High-Level Reports section. 
-5.Logout icon = Opens the logout or exit action. 
+1. Account icon = Opens the account or login section. 
+2. File-chart icon = Opens the Low-Level Reports section. 
+3. Home icon = Returns to the Main screen. 
+4. Chart-bar icon = Opens the High-Level Reports section. 
+5. Logout icon = Opens the logout or exit action. 
 
 The navigation bar helps users move between the application's main features without having to restart the application.
 

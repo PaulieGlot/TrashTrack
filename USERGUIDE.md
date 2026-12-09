@@ -21,7 +21,7 @@ Before using TrashTrack, make sure you have:
 ### Opening the Application
 
 1. Open TrashTrack on your device.
-2. Wait for the main screen to load.
+2. Wait for the application to load.
 3. Use the navigation bar to access the application's different sections.
 4. If you do not have an account, open the Create Account screen to register.
 
@@ -41,7 +41,7 @@ New users must create an account before using features that require a personal l
 **Important Account Requirements**
 
 - Do not leave required fields blank.
-- Usernames must meet the application's length requirements.
+- Usernames must meet the application's username requirements.
 - Passwords must meet the application's password requirements.
 - Make sure the password confirmation matches the password.
 
@@ -67,7 +67,7 @@ The walk tracking feature allows users to record where they collect trash using 
 2. Make sure location services are enabled.
 3. Allow TrashTrack to access your device's location when prompted.
 4. Open the Main screen.
-5. Select the **Start Tracking!** button.
+5. Select the "Start Tracking!" button.
 6. Begin your cleanup walk.
 
 TrashTrack uses GPS coordinates to record your location as you move.
@@ -75,7 +75,7 @@ TrashTrack uses GPS coordinates to record your location as you move.
 ### Ending a Walk
 
 1. Return to the Main screen when you finish collecting trash.
-2. Select the **End Tracking** button, if displayed.
+2. Select the "End Tracking" button, if displayed.
 3. Enter the weight of the trash collected during the walk.
 4. Submit or save the walk information.
 5. Check your personal report to verify that the walk was recorded.
@@ -108,11 +108,9 @@ If the GeoJSON download feature is available:
 5. Review the geographic information contained in the file.
 
 GeoJSON files can be used to view geographic information, such as recorded cleanup locations, in compatible mapping applications.
-
 If there are no recorded walks, the downloaded report may not contain any collection data.
 
 ## 8. Navigation
-
 
 TrashTrack uses a navigation bar to move between the main application screens.
 
@@ -129,28 +127,22 @@ The navigation bar helps users move between the application's main features with
 ## 9. Common Issues and Frequently Asked Questions
 
 **Q: Why is TrashTrack not recording my location?**
-
-A: Check that GPS/location services are enabled on your device. Make sure you have granted TrashTrack permission to access your location. Try moving to an area with a better GPS signal.
+**A: Check that GPS/location services are enabled on your device. Make sure you have granted TrashTrack permission to access your location. Try moving to an area with a better GPS signal.
 
 **Q: Why can't I log in?**
-
-A: Verify that your username and password are correct. If you recently created an account, make sure registration was successful.
+**A: Verify that your username and password are correct. If you recently created an account, make sure registration was successful.
 
 **Q: Why is my report empty?**
-
-A: Your report may be empty if you have not completed and saved a cleanup walk. Make sure you are logged in to the correct account.
+**A: Your report may be empty if you have not completed and saved a cleanup walk. Make sure you are logged in to the correct account.
 
 **Q: Why are my reports or downloads not loading?**
-
-A: The application may be unable to communicate with the server. Check your internet connection and try again when the server is available.
+**A: The application may be unable to communicate with the server. Check your internet connection and try again when the server is available.
 
 **Q: Can I view a report without recording a walk?**
-
-A: You may open the report section, but there may be no personal collection information to display until you complete and save a walk.
+**A: You may open the report section, but there may be no personal collection information to display until you complete and save a walk.
 
 **Q: What should I do if the application stops responding?**
-
-A: Close and reopen the application. Check your internet connection and GPS settings. If the problem continues, report the issue to the development team.
+**A: Close and reopen the application. Check your internet connection and GPS settings. If the problem continues, report the issue to the development team.
 
 ## 10. Tips for Using TrashTrack
 

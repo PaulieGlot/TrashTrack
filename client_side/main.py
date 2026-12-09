@@ -312,13 +312,12 @@ class CreateAccountScreen(Screen):
         self.ids.registration_message.text = "Creating your account..."
         self.try_create(username, password)
 
-    def try_create(username: str, password: str):
+    def try_create(self, username: str, password: str) -> None:
         """
         fire up a thread for self.create_account(), so that it does not disturb UI functionality.
         
         args: username(str), password(str)
         """
-
         Thread(
             target=self.create_account,
             args=(username, password),
@@ -352,17 +351,17 @@ class CreateAccountScreen(Screen):
         except requests.RequestException as error:
             logging.error("Registration request failed: %s", error)
 
-        if (
-            error.response is not None
-            and error.response.status_code == 409
-        ):
-            message = "That username is already taken."
-        else:
-            message = "Unable to create account. Please try again."
+            if (
+                error.response is not None
+                and error.response.status_code == 409
+            ):
+                message = "That username is already taken."
+            else:
+                message = "Unable to create account. Please try again."
 
-        Clock.schedule_once(
-            lambda dt, msg=message: self.on_registration_failure(msg)
-        )
+            Clock.schedule_once(
+                lambda dt, msg=message: self.on_registration_failure(msg)
+            )
 
     def on_registration_success(self) -> None:
         """write success message and clear password fields."""

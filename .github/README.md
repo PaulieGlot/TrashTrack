@@ -19,11 +19,19 @@ The navbar at the bottom of the screen provides the majority of navigation funct
 
 The user account screen provides utilities for login and account creation. The low level report screen, also called the legacy screen, shows a graph of the user's walks. The main tracking screen 
 
-# Creating an Account
+# Accessing Your Account
 
-# Logging In
+If you have already created an account, you can log in directly on the user account screen by entering your username and password and selecting `Log In` below.
+
+If you do not yet have an account, click the `Create Account` button to enter the account creation screen. Enter your desired username and password and press `Submit`. You will not automatically be signed in by creating an account, you will need to return to the login screen.
 
 # Recording a Walk
+
+Press the `Start Tracking!` button on the main tracking screen to begin tracking the walk. While your walk is being tracked, your device will poll the location engine for your geographic coordinates every 30 seconds. Each coordinate pair returned by the engine will be added as a point on the walk.
+
+Press this button again to finish the walk. You will be presented with a popup prompting you for the weight of garbage collected over the whole walk. Enter this weight in ounces into the text field and press `Submit`. Your best guess of the weight is fine, but data from a calibrated scale is much more useful if you can provide it.
+
+The walk record will be uploaded to your account, and its data will now appear in your Legacy and in the high-level GeoJSON data.
 
 # Seeing your Impact
 

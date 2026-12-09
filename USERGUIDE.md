@@ -57,7 +57,6 @@ To access your personal TrashTrack information:
 
 If your login fails, check that your username and password are correct.
 
-
 ## 5. Tracking a Cleanup Walk
 
 The walk tracking feature allows users to record where they collect trash using their device's GPS.
@@ -82,7 +81,6 @@ TrashTrack uses GPS coordinates to record your location as you move.
 5. Check your personal report to verify that the walk was recorded.
 
 **Important:** Enter a valid positive weight. Do not leave the weight field blank or enter zero, a negative number, or non-numeric information.
-
 
 ## 6. Viewing Low-Level Reports
 
@@ -115,15 +113,16 @@ If there are no recorded walks, the downloaded report may not contain any collec
 
 ## 8. Navigation
 
+
 TrashTrack uses a navigation bar to move between the main application screens.
 
 Navigation option and there purpose 
 
-Account icon = Opens the account or login section. 
-File-chart icon = Opens the Low-Level Reports section. 
-Home icon = Returns to the Main screen. 
-Chart-bar icon = Opens the High-Level Reports section. 
-Logout icon = Opens the logout or exit action. 
+1.Account icon = Opens the account or login section. 
+2.File-chart icon = Opens the Low-Level Reports section. 
+3.Home icon = Returns to the Main screen. 
+4.Chart-bar icon = Opens the High-Level Reports section. 
+5.Logout icon = Opens the logout or exit action. 
 
 The navigation bar helps users move between the application's main features without having to restart the application.
 
@@ -141,17 +140,9 @@ A: Verify that your username and password are correct. If you recently created a
 
 A: Your report may be empty if you have not completed and saved a cleanup walk. Make sure you are logged in to the correct account.
 
-**Q: Why can't I save my cleanup walk?**
-
-A: Check your internet connection and make sure the backend server is available. Also verify that you entered a valid trash weight and that the walk contains GPS information.
-
 **Q: Why are my reports or downloads not loading?**
 
 A: The application may be unable to communicate with the server. Check your internet connection and try again when the server is available.
-
-**Q: What happens if I deny location permission?**
-
-A: TrashTrack may not be able to record GPS coordinates for your cleanup walk. Enable location permission in your device settings before starting another walk.
 
 **Q: Can I view a report without recording a walk?**
 
@@ -176,7 +167,3 @@ A: Close and reopen the application. Check your internet connection and GPS sett
 If you experience a problem that cannot be resolved using this guide, record what happened and when it occurred. Include the screen you were using and any error message displayed.
 
 Share this information with the TrashTrack development team so the issue can be investigated and corrected.
-
-## 12. Conclusion
-
-TrashTrack helps users record their cleanup walks, track the locations where they collect trash, and document the weight of the trash they pick up. By using the tracking and reporting features, users can keep a record of their cleanup activities and better understand their contributions to keeping the environment clean.

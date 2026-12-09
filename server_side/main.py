@@ -98,7 +98,7 @@ async def list_my_walks(
 
     returns: user_walks(list[WalkSchema])
     """
-    cursor = walks_collection.find({"walk_creator_id": current_user_id})
+    cursor = config.walks_collection.find({"walk_creator_id": current_user_id})
     walks = await cursor.to_list(length=1000)
     return [WalkSchema.model_validate(w) for w in walks]
 
@@ -120,8 +120,8 @@ async def create_walk(
         walk_weight_oz=walk_in.walk_weight_oz
     )
     walk_data = walk.model_dump(by_alias=True)
-    result = await walks_collection.insert_one(walk_data)
-    await users_collection.update_one(
+    result = await config.walks_collection.insert_one(walk_data)
+    await config.users_collection.update_one(
         {"_id": current_user_id},
         {"$push": {"user_walks": result.inserted_id}}
     )
@@ -139,7 +139,7 @@ async def create_walk(
         for coords in walk.walk_coords
     ]
     if geojson_features:
-        await geojson_collection.insert_many(geojson_features)
+        await config.geojson_collection.insert_many(geojson_features)
     return walk
 
 
@@ -157,17 +157,17 @@ async def delete_walk(
 
     raises: HTTPException
     """
-    walk = await walks_collection.find_one({"_id": walk_id})
+    walk = await config.walks_collection.find_one({"_id": walk_id})
     if walk is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Walk not found")
     if walk["walk_creator_id"] != current_user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to delete this walk")
-    await walks_collection.delete_one({"_id": walk_id})
-    await users_collection.update_one(
+    await config.walks_collection.delete_one({"_id": walk_id})
+    await config.users_collection.update_one(
         {"_id": current_user_id},
         {"$pull": {"user_walks": walk_id}}
     )
-    await geojson_collection.delete_many({"properties.walk_id": walk_id})
+    await config.geojson_collection.delete_many({"properties.walk_id": walk_id})
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -189,7 +189,7 @@ async def create_user(payload: UserCreate) -> UserPublic:
 
     raises: HTTPException
     """
-    existing_user = await users_collection.find_one({"user_name": payload.user_name})
+    existing_user = await config.users_collection.find_one({"user_name": payload.user_name})
     if existing_user is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -199,7 +199,7 @@ async def create_user(payload: UserCreate) -> UserPublic:
         user_name=payload.user_name,
         hashed_password=hash_password(payload.password)
     )
-    await users_collection.insert_one(new_user.model_dump(by_alias=True))
+    await config.users_collection.insert_one(new_user.model_dump(by_alias=True))
     return UserPublic.model_validate(new_user.model_dump(by_alias=True))
 
 
@@ -215,7 +215,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends(),) -> dict[str, 
     raises: HTTPException
     """
     username = form_data.username.strip().lower()
-    user = await users_collection.find_one({"user_name": username})
+    user = await config.users_collection.find_one({"user_name": username})
     if user is None or not verify_password(form_data.password, user["hashed_password"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -238,7 +238,7 @@ async def retrieve_current_user(current_user_id: UUID = Depends(get_current_user
 
     raises: HTTPException
     """
-    user = await users_collection.find_one({"_id": current_user_id})
+    user = await config.users_collection.find_one({"_id": current_user_id})
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
         
@@ -259,10 +259,10 @@ async def update_current_user(user_name: str, current_user_id: UUID = Depends(ge
     clean_name = user_name.strip().lower()
     if not clean_name:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username cannot be empty")
-    existing = await users_collection.find_one({"user_name": clean_name, "_id": {"$ne": current_user_id}})
+    existing = await config.users_collection.find_one({"user_name": clean_name, "_id": {"$ne": current_user_id}})
     if existing:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already exists")
-    await users_collection.update_one(
+    await config.users_collection.update_one(
         {"_id": current_user_id},
         {"$set": {"user_name": clean_name}}
     )
@@ -280,10 +280,10 @@ async def delete_current_user(current_user_id: UUID = Depends(get_current_user_i
 
     raises: HTTPException
     """
-    result = await users_collection.delete_one({"_id": current_user_id})
+    result = await config.users_collection.delete_one({"_id": current_user_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-    await walks_collection.update_many(
+    await config.walks_collection.update_many(
         {"walk_creator_id": current_user_id},
         {"$set": {"walk_creator_id": DELETED_USER_ID}}
     )
@@ -346,7 +346,7 @@ async def get_my_plot(current_user_id: UUID = Depends(get_current_user_id)) -> S
 
     returns: plot_image(StreamingResponse)
     """
-    walks: list[dict[str, Any]] = await walks_collection.find(
+    walks: list[dict[str, Any]] = await config.walks_collection.find(
         {"walk_creator_id": current_user_id},
         {"walk_weight_oz": 1, "_id": 0}
     ).to_list(length=1000)

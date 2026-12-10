@@ -6,42 +6,36 @@
     id: navbar
     orientation: "horizontal"
     size_hint_y: None
-    height: 80
-    padding: 20, 10
-    spacing: 0
+    height: dp(68)
+    padding: dp(12), dp(8)
+    spacing: dp(8)
 
     Button:
         id: login
-        size_hint_y: None
-        height: root.width / 5
         background_normal: "assets/icons/login.png"
+        background_down: "assets/icons/login.png"
         on_release: app.sm.current = "user_login"
 
     Button:
         id: low_level_rpt
-        size_hint_y: None
-        height: root.width / 5
         background_normal: "assets/icons/low_level_rpt.png"
+        background_down: "assets/icons/low_level_rpt.png"
         on_release: app.sm.current = "low_level_rpt"
-        
 
     Button:
         id: start
-        size_hint_y: None
-        height: root.width / 5
         background_normal: "assets/icons/start.png"
+        background_down: "assets/icons/start.png"
         on_release: app.sm.current = "main"
 
     Button:
         id: highlevelrpt
-        size_hint_y: None
-        height: root.width / 5
         background_normal: "assets/icons/high_level_rpt.png"
+        background_down: "assets/icons/high_level_rpt.png"
         on_release: app.sm.current = "high_level_rpt"
 
     Button:
         id: exit
-        size_hint_y: None
-        height: root.width / 5
         background_normal: "assets/icons/exit.png"
+        background_down: "assets/icons/exit.png"
         on_release: app.btn_exit()

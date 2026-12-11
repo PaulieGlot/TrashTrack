@@ -1,40 +1,48 @@
-# this version of the navbar is as yet unreferenced but is included for compatibility with the future android production environment
-# please do not delete
+<NavIconButton@Button>:
+    size_hint: None, None
+    size: [min(dp(84), (self.parent.width - dp(24)) / 5)] * 2 if self.parent else [dp(84), dp(84)]
+    pos_hint: {"center_y": 0.5}
 
-
-<NavBar@BoxLayout>
+<NavBar@BoxLayout>:
     id: navbar
     orientation: "horizontal"
     size_hint_y: None
     height: dp(100)
     padding: dp(12), dp(8)
-    spacing: dp(8)
 
-    Button:
+    NavIconButton:
         id: login
         background_normal: "assets/icons/login.png"
         background_down: "assets/icons/login.png"
         on_release: app.sm.current = "user_login"
 
-    Button:
+    Widget:
+
+    NavIconButton:
         id: low_level_rpt
         background_normal: "assets/icons/low_level_rpt.png"
         background_down: "assets/icons/low_level_rpt.png"
         on_release: app.sm.current = "low_level_rpt"
 
-    Button:
+    Widget:
+
+    NavIconButton:
         id: start
         background_normal: "assets/icons/start.png"
         background_down: "assets/icons/start.png"
         on_release: app.sm.current = "main"
 
-    Button:
+    Widget:
+
+    NavIconButton:
         id: highlevelrpt
         background_normal: "assets/icons/high_level_rpt.png"
         background_down: "assets/icons/high_level_rpt.png"
         on_release: app.sm.current = "high_level_rpt"
 
-    Button:
+    Widget:
+
+    NavIconButton:
         id: exit
         background_normal: "assets/icons/exit.png"
         background_down: "assets/icons/exit.png"

@@ -3,8 +3,8 @@
 <HighLevelReportScreen>:
     BoxLayout:
         orientation: "vertical"
-        padding: 10
-        spacing: 10
+        padding: [15, 15, 15, 10]
+        spacing: dp(10)
 
         Label:
             id: hlr_status
@@ -13,6 +13,7 @@
         Button:
             text: "Fetch GeoJSON file"
             size_hint: 0.6, 0.25
+            height: dp(65)
     		pos_hint: {"center_x": 0.5, "center_y": 0.5}
     		font_size: "26sp"
     		background_normal: ""

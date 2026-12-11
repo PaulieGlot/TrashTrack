@@ -15,6 +15,7 @@ from kivy.lang import Builder
 from kivy.uix.label import Label
 from kivy.clock import Clock
 from kivy.core.image import Image as CoreImage
+from kivy.core.window import Window
 from kivy.utils import platform
 
 from dotenv import load_dotenv
@@ -34,7 +35,6 @@ REQUEST_TIMEOUT = 60
 http_session = requests.Session()
 http_session.verify = certifi.where()
 
-# Loading and building the Kivy UI files
 KV_DIR = BASE_DIR / "kv"
 KV_FILES = [
     "trashtrack.kv",
@@ -44,10 +44,51 @@ KV_FILES = [
     "user_login.kv",
     "create_account.kv",
 ]
-for file in KV_FILES:
-    Builder.load_file(str(KV_DIR / file))
 
 LOCATION_ENGINE_DELAY_SECONDS = 30
+
+
+def set_android_immersive_fullscreen() -> None:
+    """Hide Android status & navigation bars natively without resetting SDL2's OpenGL surface."""
+    if platform != "android":
+        return
+
+    from jnius import autoclass
+    from android.runnable import run_on_ui_thread
+
+    @run_on_ui_thread
+    def _apply_immersive():
+        PythonActivity = autoclass("org.kivy.android.PythonActivity")
+        View = autoclass("android.view.View")
+        VERSION = autoclass("android.os.Build$VERSION")
+
+        activity = PythonActivity.mActivity
+        if not activity:
+            return
+        window = activity.getWindow()
+        decor_view = window.getDecorView()
+
+        if VERSION.SDK_INT >= 30:
+            WindowInsets = autoclass("android.view.WindowInsets$Type")
+            WindowInsetsController = autoclass("android.view.WindowInsetsController")
+            controller = window.getInsetsController()
+            if controller:
+                controller.hide(WindowInsets.statusBars() | WindowInsets.navigationBars())
+                controller.setSystemBarsBehavior(
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                )
+        else:
+            flags = (
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            )
+            decor_view.setSystemUiVisibility(flags)
+
+    _apply_immersive()
 
 
 class AppGrid(GridLayout):
@@ -393,6 +434,7 @@ class TrashTrackApp(MDApp):
         self.gps_thread = None
         self.weight_popup = None
         self.weight_input = None
+        self._ui_ready = False
 
     # FIXME: this is really not a good way to store client's auth token. we can try and do better in future but for now we need it to work.
     # main issue with this - we simply store auth token in plain json file, which can be stolen or abused.
@@ -456,9 +498,35 @@ class TrashTrackApp(MDApp):
 
     def on_start(self) -> None:
         """called when the app is loaded."""
+        Window.bind(on_touch_down=self._guard_initial_touch)
+        Clock.schedule_once(self._finalize_startup_render, 0.2)
+
         self.load_saved_token()
         if self.auth_token:
             Thread(target=self.verify_existing_token, daemon=True).start()
+
+    def _finalize_startup_render(self, dt: float) -> None:
+        """force initial frame draw, then hide system bars natively."""
+        Window.update_viewport()
+        if self.root:
+            self.root.do_layout()
+        Window.canvas.ask_update()
+
+        set_android_immersive_fullscreen()
+
+        self._ui_ready = True
+        Window.unbind(on_touch_down=self._guard_initial_touch)
+
+    def _guard_initial_touch(self, window, touch) -> bool:
+        """swallow stray touches before first frame finishes drawing."""
+        if not self._ui_ready:
+            return True
+        return False
+
+    def on_resume(self) -> bool:
+        """re-hide system bars when returning to app."""
+        Clock.schedule_once(lambda dt: set_android_immersive_fullscreen(), 0.1)
+        return True
 
     def verify_existing_token(self) -> None:
         """ensure stored token is still working"""
@@ -483,6 +551,8 @@ class TrashTrackApp(MDApp):
         
         returns: ScreenManager
         """
+        for file in KV_FILES:
+            Builder.load_file(str(KV_DIR / file))
 
         self.sm = ScreenManager()
 

@@ -18,6 +18,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import uvicorn
+from pydantic import ValidationError
 
 from auth import (
     create_access_token,
@@ -32,6 +33,7 @@ from db.schema import (
     GeojsonFeatureSchema,
     GeojsonGeometrySchema,
     GeojsonPropertiesSchema,
+    UserBase,
     UserCreate,
     UserInDB,
     UserPublic,
@@ -256,9 +258,16 @@ async def update_current_user(user_name: str, current_user_id: UUID = Depends(ge
 
     raises: HTTPException
     """
-    clean_name = user_name.strip().lower()
-    if not clean_name:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username cannot be empty")
+
+    #Apply the same username validation rules used during account creation
+    try:
+        clean_name = UserBase(user_name=user_name).user_name
+    except ValidationError as error:
+        #Reject invalid usernames before updating the database
+        raise HTTPException(
+            status_code=422,
+            detail=error.errors(include_context=False)
+        )
     existing = await config.users_collection.find_one({"user_name": clean_name, "_id": {"$ne": current_user_id}})
     if existing:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already exists")

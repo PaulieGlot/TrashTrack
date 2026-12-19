@@ -7,6 +7,17 @@ TrashTrack provides environmentally-minded citizen scientists with an opportunit
 
 We hope, through our efforts and yours, to help identify and address the causes of improper waste disposal, and assist municipal administrations in eliminating pain points of their waste management systems.
 
+## Table of Contents
+- [Navigating the App](#navigating-the-app)
+- [Accessing Your Account](#accessing-your-account)
+- [Recording a Walk](#recording-a-walk)
+- [Seeing Your Impact](#seeing-your-impact)
+- [Logging Out](#logging-out)
+- [TrashTrack for Geographers](#trashtrack-for-geographers)
+  - [Downloading the High-Level Report](#downloading-the-high-level-report)
+  - [Desktop - QGIS Quick Start](#desktop---qgis-quick-start)
+  - [Mobile - Using QField](#mobile---using-qfield)
+
 # Navigating the App
 
 The navbar at the bottom of the screen provides the majority of navigation functionality. From left to right:

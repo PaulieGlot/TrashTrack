@@ -12,10 +12,16 @@ env:
 permissions:
   contents: read
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
-  build-and-deploy:
+  build-docs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout repository
@@ -77,7 +83,7 @@ jobs:
           echo "Building Client-Side Documentation..."
           (
             cd client_side
-            KIVY_NO_ARGS=1 KIVY_LOG_LEVEL=warning xvfb-run -a python -u - <<'PY'
+            KIVY_NO_ARGS=1 KIVY_LOG_LEVEL=warning xvfb-run -a python -u - <<'PYDOC'
           import sys
           import kivy.metrics
 
@@ -97,7 +103,7 @@ jobs:
           ]
 
           cli()
-          PY
+          PYDOC
           )
 
           cat > docs/index.html <<'EOF'
@@ -119,17 +125,25 @@ jobs:
 
           cp -r docs/. server_side/html/docs/
 
-      - name: Upload downloadable documentation
-        id: upload_docs
-        uses: actions/upload-artifact@v4
-        with:
-          name: generated-docs
-          path: ./docs
-          if-no-files-found: error
-          retention-days: 14
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
-      - name: Print artifact link
-        run: |
-          echo "Artifact URL: ${{ steps.upload_docs.outputs.artifact-url }}"
-          echo "### Generated Docs" >> "$GITHUB_STEP_SUMMARY"
-          echo "[Download generated-docs](${{ steps.upload_docs.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./docs
+
+  deploy-docs:
+    needs: build-docs
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

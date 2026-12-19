@@ -560,7 +560,7 @@ class TrashTrackApp(MDApp):
         returns: ScreenManager
         """
 
-        font_path = str(BASE_DIR / "assets" / "fonts" / "SpaceGrotesk-VariableFont_wght.ttf")
+        font_path = str(BASE_DIR / "assets" / "fonts" / "SpaceGrotesk-SemiBold.ttf")
 
         LabelBase.register(name="Roboto", fn_regular=font_path)
 

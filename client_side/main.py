@@ -17,6 +17,10 @@ from kivy.clock import Clock
 from kivy.core.image import Image as CoreImage
 from kivy.core.window import Window
 from kivy.utils import platform
+from kivy.core.image import Image as CoreImage
+from kivy.core.text import LabelBase
+from kivy.core.window import Window
+
 
 from dotenv import load_dotenv
 import certifi
@@ -555,6 +559,20 @@ class TrashTrackApp(MDApp):
         
         returns: ScreenManager
         """
+
+        font_path = str(BASE_DIR / "assets" / "fonts" / "SpaceGrotesk-VariableFont_wght.ttf")
+
+        LabelBase.register(name="Roboto", fn_regular=font_path)
+
+        for style_name, style_cfg in self.theme_cls.font_styles.items():
+            if isinstance(style_cfg, dict):
+                for role_cfg in style_cfg.values():
+                    if isinstance(role_cfg, dict) and "font-name" in role_cfg:
+                        role_cfg["font-name"] = "Roboto"
+            elif isinstance(style_cfg, list) and len(style_cfg) > 0:
+                style_cfg[0] = "Roboto"
+
+
         for file in KV_FILES:
             Builder.load_file(str(KV_DIR / file))
 

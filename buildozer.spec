@@ -18,7 +18,7 @@ package.domain = org.test
 source.dir = ./client_side
 
 # (list) Source files to include (leave empty to include all the files)
-source.include_exts = py,png,jpg,kv,atlas,env
+source.include_exts = py,png,jpg,kv,atlas,env,ttf
 
 # (list) List of inclusions using pattern matching
 #source.include_patterns = assets/*,images/*.png

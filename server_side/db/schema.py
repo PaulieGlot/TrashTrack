@@ -1,7 +1,13 @@
+from datetime import datetime, timezone
 from typing import Literal
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+def utc_now() -> datetime:
+    """get current UTC timestamp."""
+    return datetime.now(timezone.utc)
 
 
 class UserBase(BaseModel):
@@ -14,7 +20,7 @@ class UserBase(BaseModel):
     def validate_username(cls, username: str) -> str:
         """
         normalizes and validates ausername.
-        
+
         args: username(str)
 
         returns: username(str)
@@ -64,7 +70,7 @@ class WalkCreate(BaseModel):
     def validate_coordinates(cls, coordinates: list[tuple[float, float]]) -> list[tuple[float, float]]:
         """
         validates that all (longitude, latitude) pairs fall within geographic bounds.
-        
+
         args: coordinates(list[tuple[float, float]])
 
         returns: coordinates(list[tuple[float, float]])
@@ -85,6 +91,7 @@ class WalkSchema(WalkCreate):
     model_config = ConfigDict(populate_by_name=True)
     walk_id: UUID = Field(default_factory=uuid4, alias="_id")
     walk_creator_id: UUID
+    created_at: datetime = Field(default_factory=utc_now)
 
 
 class GeojsonGeometrySchema(BaseModel):
@@ -99,6 +106,7 @@ class GeojsonPropertiesSchema(BaseModel):
 
     walk_id: UUID
     weight_oz: float
+    timestamp: datetime | None = None
 
 
 class GeojsonFeatureSchema(BaseModel):

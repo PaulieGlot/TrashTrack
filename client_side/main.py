@@ -24,7 +24,7 @@ import requests
 from threading import Thread, Event
 from io import BytesIO
 
-from utils.geocoder_engine import GeocoderEngine
+from utils.gps_engine import GpsEngine
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / "config.env")
@@ -523,6 +523,10 @@ class TrashTrackApp(MDApp):
             return True
         return False
 
+    def on_pause(self) -> bool:
+        """keep app alive when screen is locked or app moves to background."""
+        return True
+
     def on_resume(self) -> bool:
         """re-hide system bars when returning to app."""
         Clock.schedule_once(lambda dt: set_android_immersive_fullscreen(), 0.1)
@@ -710,26 +714,25 @@ class TrashTrackApp(MDApp):
 
     def capture_locations(self) -> None:
         """poll user location until user stops walk"""
-        engine = GeocoderEngine()
+        with GpsEngine() as engine:
+            while not self.stop_event.is_set():
+                try:
+                    lat_long = engine.get_user_lat_long()
 
-        while not self.stop_event.is_set():
-            try:
-                lat_long = engine.get_user_lat_long()
+                    if lat_long is not None:
+                        latitude, longitude = lat_long
+                        self.walk_coords.append([longitude, latitude])
 
-                if lat_long is not None:
-                    latitude, longitude = lat_long
-                    self.walk_coords.append([longitude, latitude])
+                        logging.info(
+                            "GPS location collected: %s, %s",
+                            latitude,
+                            longitude
+                        )
 
-                    logging.info(
-                        "GPS location collected: %s, %s",
-                        latitude,
-                        longitude
-                    )
+                except Exception as error:
+                    logging.error("GPS collection error: %s", error)
 
-            except Exception as error:
-                logging.error("GPS collection error: %s", error)
-
-            self.stop_event.wait(LOCATION_ENGINE_DELAY_SECONDS)
+                self.stop_event.wait(LOCATION_ENGINE_DELAY_SECONDS)
 
     def stop_tracking(self) -> None:
         """end location tracking and begin save sequence."""

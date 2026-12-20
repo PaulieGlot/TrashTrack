@@ -367,49 +367,74 @@ async def get_my_plot(current_user_id: UUID = Depends(get_current_user_id)) -> S
 
     # Loop through the walks and extract the weight for plotting
     for index, walk in enumerate(walks, start=1):
-
         weight = walk.get("walk_weight_oz")
-
         if weight is not None:
             x.append(index)
             y.append(float(weight))
 
+    # Theme colors from theme.css
+    green = "#27834a"
+    dark_green = "#183d2b"
+    light_green = "#f4f7f4"
+    text_color = "#444444"
+    muted_color = "#777777"
+    border_color = "#e1e9e3"
+
     # Create graph with extracted data using Matplotlib
     fig, ax = plt.subplots(figsize=(8, 5))
+    fig.patch.set_facecolor(light_green)
+    ax.set_facecolor("#ffffff")
 
     if y:
-        ax.plot(x, y, marker="o", color="green")
+        ax.plot(
+            x,
+            y,
+            marker="o",
+            linewidth=2.2,
+            markersize=6,
+            color=green,
+            markerfacecolor=dark_green,
+            markeredgecolor=green,
+        )
 
-        ax.set_title("TrashTrack Trash Collection Report")
-        ax.set_xlabel("Walk Number")
-        ax.set_ylabel("Trash Collected (oz)")
+        ax.set_title("TrashTrack Trash Collection Report", color=green, pad=12)
+        ax.set_xlabel("Walk Number", color=text_color)
+        ax.set_ylabel("Trash Collected (oz)", color=text_color)
+        ax.tick_params(colors=muted_color)
 
-        ax.grid(True)
+        for spine_name, spine in ax.spines.items():
+            if spine_name in ("top", "right"):
+                spine.set_visible(False)
+            else:
+                spine.set_color(border_color)
 
+        ax.grid(True, color=border_color, linestyle="-", linewidth=0.8)
+        ax.set_axisbelow(True)
     else:
         ax.text(
             0.5,
             0.5,
             "No walking records available",
+            color=muted_color,
             ha="center",
-            va="center"
+            va="center",
         )
-
         ax.set_axis_off()
 
     # Save graph into memory
     buffer = io.BytesIO()
-
     fig.savefig(
         buffer,
         format="png",
-        bbox_inches="tight"
+        facecolor=fig.get_facecolor(),
+        edgecolor="none",
+        bbox_inches="tight",
     )
 
-    # Reset the buffer postion to the start
+    # Reset the buffer position to the start
     buffer.seek(0)
 
-    # Closing the figure to safe on memory
+    # Closing the figure to save on memory
     plt.close(fig)
 
     # Display the created PNG in the LowLevelReport
@@ -417,7 +442,6 @@ async def get_my_plot(current_user_id: UUID = Depends(get_current_user_id)) -> S
         buffer,
         media_type="image/png"
     )
-
 
 #####################################################
 #                    SERVER                         #

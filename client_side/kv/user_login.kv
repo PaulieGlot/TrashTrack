@@ -6,42 +6,65 @@
         padding: dp(10)
         spacing: dp(10)
 
+        canvas.before:
+            Color:
+                rgba: (0.957, 0.969, 0.957, 1)
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
         Label:
             text: "Welcome to TrashTrack"
             font_size: "28sp"
             bold: True
+            color: (0.153, 0.514, 0.290, 1)
 
         Label:
             text: "Log in to your account"
             font_size: "18sp"
+            color: (0.267, 0.267, 0.267, 1)
 
         TextInput:
             id: username_input
             hint_text: "Enter your username"
             multiline: False
+            background_color: (1, 1, 1, 1)
+            foreground_color: (0.267, 0.267, 0.267, 1)
+            hint_text_color: (0.467, 0.467, 0.467, 1)
 
         TextInput:
             id: password_input
             hint_text: "Enter your password"
             password: True
             multiline: False
+            background_color: (1, 1, 1, 1)
+            foreground_color: (0.267, 0.267, 0.267, 1)
+            hint_text_color: (0.467, 0.467, 0.467, 1)
 
         Label:
             id: login_message
             text: ""
             color: 1, 0.3, 0.3, 1
 
-        Button: 
+        Button:
             text: "Log in"
+            background_normal: ""
+            background_color: (0.153, 0.514, 0.290, 1)
+            color: (1, 1, 1, 1)
             on_release: root.check_login()
 
         Button:
             text: "Create Account"
+            background_normal: ""
+            background_color: (0.094, 0.239, 0.169, 1)
+            color: (1, 1, 1, 1)
             on_release: root.open_create_account()
 
-        
         Button:
             text: "Log out"
+            background_normal: ""
+            background_color: (0.467, 0.467, 0.467, 1)
+            color: (1, 1, 1, 1)
             on_release: app.btn_logout()
 
         NavBar:

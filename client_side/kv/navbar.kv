@@ -2,6 +2,7 @@
     size_hint: None, None
     size: [min(dp(84), (self.parent.width - dp(24)) / 5)] * 2 if self.parent else [dp(84), dp(84)]
     pos_hint: {"center_y": 0.5}
+    background_color: (0.153, 0.514, 0.290, 1)
 
 <NavBar@BoxLayout>:
     id: navbar
@@ -9,6 +10,13 @@
     size_hint_y: None
     height: dp(100)
     padding: dp(12), dp(8)
+
+    canvas.before:
+        Color:
+            rgba: (0, 0, 0, 1)
+        Rectangle:
+            pos: self.pos
+            size: self.size
 
     NavIconButton:
         id: login

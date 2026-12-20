@@ -2,24 +2,32 @@
 
 <AppGrid>:
     cols: 1
-	GridLayout:
-		cols: 1
+    GridLayout:
+        cols: 1
         padding: dp(10)
         spacing: dp(10)
 
-		GridLayout:
-			cols: 1
-			Label:
-			    id: main_label
-			    text: "Welcome to TrashTrack!"
+        canvas.before:
+            Color:
+                rgba: (0.957, 0.969, 0.957, 1)
+            Rectangle:
+                pos: self.pos
+                size: self.size
 
-			Button:
-    			id: start_tracking
-    			text: "End Tracking" if app.tracking else "Start Tracking!"
-    			font_size: "26sp"
-    			background_normal: ""
-    			background_color: (0.7, 0.1, 0.1, 1) if app.tracking else (0.5, 0.5, 0.5, 1)
-    			color: 1, 1, 1, 1
-    			on_release: app.btn_start()
+        GridLayout:
+            cols: 1
+            Label:
+                id: main_label
+                text: "Welcome to TrashTrack!"
+                color: (0.153, 0.514, 0.290, 1)
+
+            Button:
+                id: start_tracking
+                text: "End Tracking" if app.tracking else "Start Tracking!"
+                font_size: "26sp"
+                background_normal: ""
+                background_color: (0.7, 0.1, 0.1, 1) if app.tracking else (0.153, 0.514, 0.290, 1)
+                color: (1, 1, 1, 1)
+                on_release: app.btn_start()
 
         NavBar:

@@ -1,7 +1,10 @@
-<ExitPopup>
+<ExitPopup>:
     title: "Really exit?"
     size_hint: (None, None)
     size: ("300dp", "180dp")
+    background_color: (0.957, 0.969, 0.957, 1)
+    title_color: (0.153, 0.514, 0.290, 1)
+    separator_color: (0.153, 0.514, 0.290, 1)
 
     BoxLayout:
         orientation: "vertical"
@@ -10,21 +13,31 @@
 
         Label:
             text: "Are you sure you want to exit?"
+            color: (0.267, 0.267, 0.267, 1)
 
         BoxLayout:
             spacing: dp(10)
 
             Button:
                 text: "Yes"
+                background_normal: ""
+                background_color: (0.153, 0.514, 0.290, 1)
+                color: (1, 1, 1, 1)
                 on_release: app.stop()
             Button:
                 text: "No"
+                background_normal: ""
+                background_color: (0.467, 0.467, 0.467, 1)
+                color: (1, 1, 1, 1)
                 on_release: root.dismiss()
 
 <WalkWeightPopup>:
     title: "Walk Completed"
     size_hint: 0.8, 0.5
     auto_dismiss: False
+    background_color: (0.957, 0.969, 0.957, 1)
+    title_color: (0.153, 0.514, 0.290, 1)
+    separator_color: (0.153, 0.514, 0.290, 1)
 
     BoxLayout:
         orientation: "vertical"
@@ -33,6 +46,7 @@
 
         Label:
             text: "How much trash did you collect?"
+            color: (0.153, 0.514, 0.290, 1)
 
         TextInput:
             id: weight_input
@@ -41,6 +55,9 @@
             input_filter: "float"
             size_hint_y: None
             height: dp(45)
+            background_color: (1, 1, 1, 1)
+            foreground_color: (0.267, 0.267, 0.267, 1)
+            hint_text_color: (0.467, 0.467, 0.467, 1)
 
         Label:
             id: weight_error
@@ -53,4 +70,7 @@
             text: "Save Walk"
             size_hint_y: None
             height: dp(45)
+            background_normal: ""
+            background_color: (0.153, 0.514, 0.290, 1)
+            color: (1, 1, 1, 1)
             on_release: app.save_walk()

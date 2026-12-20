@@ -36,7 +36,10 @@ def _run_on_main_then_ui(func: Callable[[], None]) -> None:
 
 
 class GpsEngine(LocationEngineABC):
-    """hardware-driven location engine built directly around android's LocationManager API."""
+    """
+    hardware-driven location engine built directly around android's LocationManager API.
+    runs in activity mode by default, or service mode when passed android_context.
+    """
 
     def __init__(
             self,
@@ -44,11 +47,15 @@ class GpsEngine(LocationEngineABC):
             keep_awake: bool = True,
             min_time_ms: int = 1000,
             min_distance_m: float = 0.0,
+            android_context=None,
+            on_location: Callable[[float, float], None] | None = None,
     ) -> None:
         """
-        set up thread state and kick off permissions + GPS stream on the main thread.
+        set up thread state and kick off permissions + GPS stream (in Activity mode).
 
-        args: fix_timeout(float), keep_awake(bool), min_time_ms(int), min_distance_m(float)
+        args: fix_timeout(float), keep_awake(bool), min_time_ms(int), min_distance_m(float),
+              android_context(Android Context/Service | None),
+              on_location(Callable[[float, float], None] | None)
         """
         self._lock = threading.Lock()
         self._fix_event = threading.Event()
@@ -59,16 +66,30 @@ class GpsEngine(LocationEngineABC):
         self._keep_awake: bool = keep_awake
         self._min_time_ms: int = min_time_ms
         self._min_distance_m: float = min_distance_m
+        self._android_context = android_context
+        self._on_location = on_location
+        self._service_mode: bool = android_context is not None
         self._wake_lock = None
         self._location_manager = None
         self._listener = None
 
-        # keep android/jni imports off whatever worker thread created us
-        Clock.schedule_once(lambda _dt: self._request_permissions_and_start(), 0)
+        # service mode skips kivy's clock and lets the caller run run_blocking()
+        if not self._service_mode:
+            Clock.schedule_once(lambda _dt: self._request_permissions_and_start(), 0)
+
+    def _get_android_context(self):
+        """return the supplied android service/context, or fall back to PythonActivity.mActivity."""
+        if self._android_context is not None:
+            return self._android_context
+
+        from jnius import autoclass  # type: ignore
+
+        PythonActivity = autoclass("org.kivy.android.PythonActivity")
+        return PythonActivity.mActivity
 
     def _acquire_wake_lock(self) -> None:
         """grab a partial wake lock so android keeps polling when the screen is locked."""
-        if not self._keep_awake or platform != "android":
+        if not self._keep_awake or (not self._service_mode and platform != "android"):
             return
 
         with self._lock:
@@ -78,15 +99,14 @@ class GpsEngine(LocationEngineABC):
         try:
             from jnius import autoclass  # type: ignore
 
-            PythonActivity = autoclass("org.kivy.android.PythonActivity")
             Context = autoclass("android.content.Context")
             PowerManager = autoclass("android.os.PowerManager")
 
-            activity = PythonActivity.mActivity
-            if not activity:
+            context = self._get_android_context()
+            if not context:
                 return
 
-            power_manager = activity.getSystemService(Context.POWER_SERVICE)
+            power_manager = context.getSystemService(Context.POWER_SERVICE)
             wake_lock = power_manager.newWakeLock(
                 PowerManager.PARTIAL_WAKE_LOCK,
                 WAKE_LOCK_TAG,
@@ -257,8 +277,8 @@ class GpsEngine(LocationEngineABC):
             logging.error("[GpsEngine] Failed to request Android permissions: %s", error)
             self._fix_event.set()
 
-    def _start_hardware_stream(self) -> None:
-        """register our LocationListener with android's LocationManager on the UI/main thread."""
+    def _start_hardware_stream(self, looper=None) -> None:
+        """register our LocationListener with android's LocationManager."""
         with self._lock:
             if self._stopped or self._gps_active:
                 return
@@ -268,20 +288,19 @@ class GpsEngine(LocationEngineABC):
         try:
             from jnius import autoclass  # type: ignore
 
-            PythonActivity = autoclass("org.kivy.android.PythonActivity")
             Context = autoclass("android.content.Context")
             LocationManager = autoclass("android.location.LocationManager")
             Looper = autoclass("android.os.Looper")
 
-            activity = PythonActivity.mActivity
-            if not activity:
-                raise RuntimeError("PythonActivity.mActivity is unavailable")
+            context = self._get_android_context()
+            if not context:
+                raise RuntimeError("Android context is unavailable")
 
-            lm = activity.getSystemService(Context.LOCATION_SERVICE)
+            lm = context.getSystemService(Context.LOCATION_SERVICE)
             self._seed_last_known_location(lm, LocationManager)
 
             listener = self._build_android_listener()
-            looper = Looper.getMainLooper()
+            target_looper = looper if looper is not None else Looper.getMainLooper()
 
             registered_providers = []
             for provider in (
@@ -294,7 +313,7 @@ class GpsEngine(LocationEngineABC):
                         int(self._min_time_ms),
                         float(self._min_distance_m),
                         listener,
-                        looper,
+                        target_looper,
                     )
                     registered_providers.append(str(provider))
 
@@ -315,9 +334,23 @@ class GpsEngine(LocationEngineABC):
             self._release_wake_lock()
             self._fix_event.set()
 
+    def run_blocking(self) -> None:
+        """run the GPS listener on the current thread's android looper for foreground services."""
+        from jnius import autoclass  # type: ignore
+
+        Looper = autoclass("android.os.Looper")
+        if Looper.myLooper() is None:
+            Looper.prepare()
+
+        self._start_hardware_stream(looper=Looper.myLooper())
+        try:
+            Looper.loop()
+        finally:
+            self.stop_stream()
+
     def _record_location(self, lat, lon) -> None:
         """
-        validate and save the latest coordinates, then wake up any waiting poll.
+        validate and save the latest coordinates, fire on_location if set, then wake up any waiting poll.
 
         args: lat(float), lon(float)
         """
@@ -334,6 +367,12 @@ class GpsEngine(LocationEngineABC):
         with self._lock:
             self._location = coords
         self._fix_event.set()
+
+        if self._on_location is not None:
+            try:
+                self._on_location(coords[0], coords[1])
+            except Exception as error:
+                logging.error("[GpsEngine] on_location callback error: %s", error)
 
     def _on_status(self, stype: str, status: str) -> None:
         """
@@ -378,16 +417,19 @@ class GpsEngine(LocationEngineABC):
 
         self._fix_event.set()
 
-        if should_stop and lm is not None and listener is not None:
-            def _stop() -> None:
-                try:
+        def _stop() -> None:
+            try:
+                if should_stop and lm is not None and listener is not None:
                     lm.removeUpdates(listener)
                     logging.info("[GpsEngine] GPS hardware stream stopped.")
-                except Exception as error:
-                    logging.error("[GpsEngine] Failed to stop GPS stream: %s", error)
-                finally:
-                    self._release_wake_lock()
+            except Exception as error:
+                logging.error("[GpsEngine] Failed to stop GPS stream: %s", error)
+            finally:
+                self._release_wake_lock()
 
+        if self._service_mode:
+            _stop()
+        elif should_stop and lm is not None and listener is not None:
             _run_on_main_then_ui(_stop)
         else:
             Clock.schedule_once(lambda _dt: self._release_wake_lock(), 0)

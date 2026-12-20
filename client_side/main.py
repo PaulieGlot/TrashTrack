@@ -83,12 +83,12 @@ def set_android_immersive_fullscreen() -> None:
                 )
         else:
             flags = (
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             )
             decor_view.setSystemUiVisibility(flags)
 
@@ -132,7 +132,7 @@ class LowLevelReportScreen(Screen):
     def fetch_plot(self) -> None:
         """
         try to fetch user's low-level report plot and load it into the screen.
-        
+
         raises: HTTPError
         """
         try:
@@ -229,7 +229,7 @@ class LowLevelReportScreen(Screen):
     def show_username_error(self, error: str) -> None:
         """
         write error message to title label if username could not be found.
-        
+
         args: error(str)
         """
         self.ids.title_label.text = "User: Unavailable"
@@ -262,7 +262,7 @@ class UserScreen(Screen):
 
     def try_auth(self, username: str, password: str):
         """fire up a thread for self.authenticate_user(), so that it does not disturb UI functionality.
-        
+
         args: username(str), password(str)
         """
         Thread(
@@ -360,7 +360,7 @@ class CreateAccountScreen(Screen):
     def try_create(self, username: str, password: str) -> None:
         """
         fire up a thread for self.create_account(), so that it does not disturb UI functionality.
-        
+
         args: username(str), password(str)
         """
         Thread(
@@ -397,8 +397,8 @@ class CreateAccountScreen(Screen):
             logging.error("Registration request failed: %s", error)
 
             if (
-                error.response is not None
-                and error.response.status_code == 409
+                    error.response is not None
+                    and error.response.status_code == 409
             ):
                 message = "That username is already taken."
             else:
@@ -417,7 +417,7 @@ class CreateAccountScreen(Screen):
     def on_registration_failure(self, message: str) -> None:
         """
         write error message to account creation screen.
-        
+
         args: message(str)
         """
         self.ids.registration_message.text = message
@@ -556,7 +556,7 @@ class TrashTrackApp(MDApp):
     def build(self) -> ScreenManager:
         """
         build the application.
-        
+
         returns: ScreenManager
         """
 
@@ -604,7 +604,7 @@ class TrashTrackApp(MDApp):
     def show_coming_soon(self, feature: str) -> None:
         """
         display a popup for an unimplemented feature.
-        
+
         args: feature(str)
         """
         popup = Popup(
@@ -698,8 +698,80 @@ class TrashTrackApp(MDApp):
                 )
             )
 
+    def _get_coords_file_path(self) -> Path:
+        """
+        get path to the shared jsonl file written by the foreground location service.
+
+        returns: pathlib.Path
+        """
+        if platform == "android":
+            from jnius import autoclass
+            PythonActivity = autoclass("org.kivy.android.PythonActivity")
+            files_dir = Path(PythonActivity.mActivity.getFilesDir().getAbsolutePath())
+        else:
+            files_dir = Path(self.user_data_dir)
+        files_dir.mkdir(parents=True, exist_ok=True)
+        return files_dir / "active_walk_coords.jsonl"
+
+    def _clear_coords_file(self) -> None:
+        """remove leftover coords from the previous walk before starting a new one."""
+        coords_file = self._get_coords_file_path()
+        if coords_file.exists():
+            try:
+                coords_file.unlink()
+            except OSError as error:
+                logging.warning("Unable to clear previous coords file: %s", error)
+
+    def _load_coords_file(self) -> list[list[float]]:
+        """
+        read all coordinates recorded during the walk.
+
+        returns: list of [longitude, latitude] pairs
+        """
+        coords_file = self._get_coords_file_path()
+        if not coords_file.exists():
+            return []
+        coords = []
+        try:
+            with open(coords_file, "r", encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    pair = json.loads(line)
+                    if isinstance(pair, list) and len(pair) == 2:
+                        coords.append([float(pair[0]), float(pair[1])])
+        except (OSError, ValueError, TypeError) as error:
+            logging.error("Failed to read recorded coords: %s", error)
+        return coords
+
+    def _begin_tracking_session(self) -> None:
+        """start recording via foreground service on android, or GpsEngine elsewhere."""
+        self.tracking = True
+        self.walk_coords = []
+        self.stop_event = Event()
+        self._clear_coords_file()
+
+        if platform == "android":
+            from jnius import autoclass
+            PythonActivity = autoclass("org.kivy.android.PythonActivity")
+            Service = autoclass("org.test.trashtrack.ServiceLocationtracker")
+            Service.start(PythonActivity.mActivity, "")
+        else:
+            self.gps_thread = Thread(
+                target=self.capture_locations,
+                daemon=True
+            )
+            self.gps_thread.start()
+
+        self.update_main_label(
+            "Tracking started..."
+        )
+        app_grid = self.sm.get_screen("main").children[0]
+        app_grid.ids.start_tracking.text = "End Tracking"
+
     def btn_start(self) -> None:
-        """check user auth, then start recording a walk"""
+        """check user auth and permissions, then start recording a walk."""
 
         if not self.auth_token:
             self.update_main_label(
@@ -711,24 +783,41 @@ class TrashTrackApp(MDApp):
             self.stop_tracking()
             return
 
-        # Start tracking
-        self.tracking = True
-        self.walk_coords = []
-        self.stop_event = Event()
+        if platform == "android":
+            from android.permissions import Permission, check_permission, request_permissions
 
-        self.update_main_label(
-            "Tracking started! Collecting GPS locations..."
-        )
+            required = [
+                Permission.ACCESS_FINE_LOCATION,
+                Permission.ACCESS_COARSE_LOCATION,
+            ]
+            if hasattr(Permission, "POST_NOTIFICATIONS"):
+                required.append(Permission.POST_NOTIFICATIONS)
 
-        self.gps_thread = Thread(
-            target=self.capture_locations,
-            daemon=True
-        )
-        self.gps_thread.start()
+            missing = [p for p in required if not check_permission(p)]
+            if missing:
+                def _on_perms(permissions, grants):
+                    granted = dict(zip(permissions, grants))
+                    has_location = (
+                            granted.get(Permission.ACCESS_FINE_LOCATION, False)
+                            or granted.get(Permission.ACCESS_COARSE_LOCATION, False)
+                            or check_permission(Permission.ACCESS_FINE_LOCATION)
+                            or check_permission(Permission.ACCESS_COARSE_LOCATION)
+                    )
+                    if has_location:
+                        Clock.schedule_once(lambda _dt: self._begin_tracking_session(), 0)
+                    else:
+                        Clock.schedule_once(
+                            lambda _dt: self.update_main_label(
+                                "Location permission is required to track a walk."
+                            ),
+                            0,
+                        )
 
-        app_grid = self.sm.get_screen("main").children[0]
-        app_grid.ids.start_tracking.text = "End Tracking"
-        
+                request_permissions(missing, _on_perms)
+                return
+
+        self._begin_tracking_session()
+
 
     def capture_locations(self) -> None:
         """poll user location until user stops walk"""
@@ -758,13 +847,19 @@ class TrashTrackApp(MDApp):
         self.tracking = False
         self.stop_event.set()
 
+        if platform == "android":
+            from jnius import autoclass
+            PythonActivity = autoclass("org.kivy.android.PythonActivity")
+            Service = autoclass("org.test.trashtrack.ServiceLocationtracker")
+            Service.stop(PythonActivity.mActivity)
+            self.walk_coords = self._load_coords_file()
+
         self.update_main_label(
             "Walk ended! Enter the weight you collected."
         )
 
         app_grid = self.sm.get_screen("main").children[0]
         app_grid.ids.start_tracking.text = "Start Tracking!"
-    
 
         Thread(
             target=self.wait_for_gps,

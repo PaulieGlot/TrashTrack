@@ -113,7 +113,7 @@ Disallow: /docs
 Disallow: /redoc
 Disallow: /openapi.json
 
-Sitemap: https://onrender.com"""
+Sitemap: https://trashtrack-ro1h.onrender.com/sitemap.xml"""
     return Response(content=robots_content, media_type="text/plain")
 
 

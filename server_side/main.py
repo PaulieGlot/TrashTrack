@@ -82,6 +82,41 @@ async def read_root() -> FileResponse:
     return FileResponse(HTML_DIR / "home.html")
 
 
+@api_instance.get("/sitemap.xml", include_in_schema=False)
+async def get_sitemap() -> Response:
+    """
+    serve the XML sitemap for search engine discovery.
+
+    returns: sitemap_response(Response)
+    """
+    xml_content = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://sitemaps.org">
+  <url>
+    <loc>https://trashtrack-ro1h.onrender.com/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+</urlset>"""
+    return Response(content=xml_content, media_type="application/xml")
+
+
+@api_instance.get("/robots.txt", include_in_schema=False)
+async def get_robots() -> Response:
+    """
+    serve crawler directives and sitemap location.
+
+    returns: robots_response(Response)
+    """
+    robots_content = """User-agent: *
+Allow: /
+Disallow: /geojson
+Disallow: /docs
+Disallow: /redoc
+Disallow: /openapi.json
+
+Sitemap: https://onrender.com"""
+    return Response(content=robots_content, media_type="text/plain")
+
+
 #####################################################
 #                      WALKS                        #
 #####################################################

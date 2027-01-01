@@ -115,7 +115,7 @@ async def get_robots() -> Response:
     """
     robots_content = """User-agent: *
 Allow: /
-Disallow: /geojson"""
+Disallow: /geojson
 
 Sitemap: https://trashtrack-ro1h.onrender.com/sitemap.xml"""
     return Response(content=robots_content, media_type="text/plain")

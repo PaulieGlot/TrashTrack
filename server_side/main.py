@@ -63,7 +63,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     await close_database_connection()
 
 
-api_instance = FastAPI(lifespan=lifespan)
+IS_PROD = os.getenv("RENDER") == "true"
+
+api_instance = FastAPI(
+    lifespan=lifespan,
+    docs_url=None if IS_PROD else "/docs",
+    redoc_url=None if IS_PROD else "/redoc",
+    openapi_url=None if IS_PROD else "/openapi.json",
+)
 
 
 #####################################################

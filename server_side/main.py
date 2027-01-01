@@ -99,7 +99,7 @@ async def get_sitemap() -> Response:
     returns: sitemap_response(Response)
     """
     xml_content = """<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
+<urlset xmlns="http://sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://trashtrack-ro1h.onrender.com/</loc>
     <lastmod>2027-01-01</lastmod>
